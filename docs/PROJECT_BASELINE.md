@@ -1,6 +1,6 @@
 # Stoa Academy — Project Baseline
 
-Working baseline for repository setup, not a replacement for approved PRDs.
+Working baseline for repository setup, not a replacement for approved PRDs. Technical PRD v1.0 is the technical source of truth, and accepted ADRs in `decisions/` override it where they differ.
 
 ## Learning architecture
 | Phase | Working level | Focus |
@@ -8,36 +8,60 @@ Working baseline for repository setup, not a replacement for approved PRDs.
 | P1 | A2–A2+ | Foundation |
 | P2 | B1 | Transition |
 | P3 | B2 | IELTS Core |
-| P4 | Advanced | Academic specialization |
+| P4 | Advanced (C1 aspiration) | Advanced academic enrichment |
 
 Six domains: Listening, Reading, Writing, Speaking, Grammar, Vocabulary. Current curriculum baseline: 48 canonical learning outcomes.
 
-Learner flow: Dashboard → Phase → Unit overview → Session Player → Result → Next session / due review.
+MVP scope: the P1-U001 vertical slice only.
 
-Content ID: `STOA-P{PHASE}-U{UNIT:03d}-S{SESSION:02d}-{TYPE}-{SEQ:03d}`.
+Learner flow: Dashboard → Phase → Unit overview → Session Player → Session result → Unit Assessment → Result → Review queue.
 
-## Technical baseline from Technical PRD V3.1
+Content ID: `STOA-P{PHASE}-U{UNIT:03d}-S{SESSION:02d}-{TYPE}-{SEQ:03d}`. Other identifiers: ADR-0005.
+
+## Technical baseline from Technical PRD v1.0 and ADRs
 - Next.js App Router + TypeScript + Tailwind CSS.
-- Supabase Postgres, Auth, RLS; Edge Functions when appropriate.
+- Supabase Postgres, Auth, RLS; Edge Functions when appropriate. Google sign-in only.
+- Light monorepo; Vercel Hobby and Supabase Free for the MVP and pilot (ADR-0006).
 - Browser Web Speech API and MediaRecorder for supported exercises, with fallback UX.
-- Database-light approach; no raw learner audio cloud storage in the current design.
-- Future AI Writing/Speaking evaluation must be modular.
+- Progress and objective responses are saved per activity (ADR-0004).
+- Content is reviewed in Git and published to the database; answer keys stay on the server (ADR-0005).
+- Automated Writing feedback ships first, behind a modular interface. Writing is stored temporarily with consent. No learner audio is uploaded until the Speaking design is approved (ADR-0003).
 - Revalidate hosting provider terms and free-tier limits before deployment; do not assume historical limits remain current.
 
 ## MIE invariants
 Domains: `grammar`, `vocabulary`, `pronunciation`, `other`.
 Source types: `auto_keyed`, `self_reported`, `teacher_reviewed`, `ai_pro`.
-Auto-key only valid objective items with versioned deterministic keys. Writing/Speaking free responses and ambiguous responses require teacher review or validated evaluation with traceable provenance. ASR uncertainty is not proof of an error. Validate auth, ownership, item/form version, and idempotency server-side before mistake-log writes.
+The MVP writes MIE records only for mapped, deterministic Grammar items with versioned keys, using option-level error codes. Automated Writing/Speaking feedback never creates MIE records or changes learning-outcome status. ASR uncertainty is not proof of an error. Validate auth, ownership, item/form version, and idempotency server-side before mistake-log writes.
 
 ## Content/IP
 The 17 source books are a research base, not a content bank to copy. Do not add source PDFs, audio, answer keys, or copied passages to Git. Store bibliographic metadata and curriculum mapping where appropriate.
 
-## Add to this repository
-Place approved current versions of Technical PRD V3.1, current Business PRD, Integrated Master Curriculum, Content Blueprint, Assessment and Mastery Framework, and relevant MVP spec/audit documents under `docs/`. Keep historical drafts clearly labelled or outside the implementation source of truth.
+This repository is public. New assessment items, answer keys, rationales and listening scripts belong in a separate private repository (ADR-0002).
+
+## Document versions
+
+| File | Version |
+|---|---|
+| `prd/technical-prd.docx` | 1.0 |
+| `prd/business_prd.docx` | 1.0 |
+| `curriculum/integrated-master-curriculum.docx` | 0.3 |
+| `curriculum/content-blueprint.docx` | 0.17 |
+| `curriculum/master-curriculum-audit-log.docx` | 0.21 |
+| `assessment/assessment-mastery-framework.docx` | 0.2 |
+| `assessment/mvp-assessment-prototype-and-learner-pilot.docx` | 0.1 |
+
+The Curriculum, Blueprint, Audit Log and Framework are working drafts, and parts of them describe earlier project states.
 
 ## Open checks before implementation
-1. Confirm latest approved Business PRD and resolve any conflicts with Technical PRD V3.1.
-2. Revalidate hosting target and commercial terms before public launch.
-3. Define browser support matrix and speech-feature fallback UX.
-4. Finalize MIE schema/migration plan and acceptance tests.
-5. Define learner-data retention, deletion, export, and consent policies.
+1. Decide whether internal documents stay in this public repository, and which license applies.
+2. Write the full schema specification, including RLS policies and acceptance tests.
+3. Create the private item repository, the replacement Form A/B and the review pool.
+4. Settle the number of questions per P1-U001 session.
+5. Define the browser support matrix and speech-feature fallback UX.
+
+## Open checks before the pilot
+1. Complete the provider, hosting and legal checks in ADR-0003 and ADR-0006.
+2. Write consent, retention, deletion and export procedures.
+3. Produce fixed Listening recordings.
+4. Test database backup and restore.
+5. Define XP and streak rules before building gamification.
