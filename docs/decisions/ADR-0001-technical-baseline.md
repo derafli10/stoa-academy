@@ -2,7 +2,7 @@
 
 - Status: Accepted as project baseline; implementation details require verification
 - Date: 2026-12-25
-- Amended by: ADR-0002 to ADR-0006 (accepted 2026-12-26)
+- Amended by: ADR-0002 to ADR-0007 (accepted 2026-12-26)
 
 ## Context
 Stoa requires a maintainable learning web app with authentication, relational progress, assessment records, and a cost-conscious initial operating model. Technical PRD v1.0, which consolidates V3.1, specifies Next.js and Supabase.

@@ -23,7 +23,7 @@ Content ID: `STOA-P{PHASE}-U{UNIT:03d}-S{SESSION:02d}-{TYPE}-{SEQ:03d}`. Other i
 - Supabase Postgres, Auth, RLS; Edge Functions when appropriate. Google sign-in only.
 - Light monorepo; Vercel Hobby and Supabase Free for the MVP and pilot (ADR-0006).
 - Browser Web Speech API and MediaRecorder for supported exercises, with fallback UX.
-- Progress and objective responses are saved per activity (ADR-0004).
+- Progress and objective responses are saved per activity (ADR-0004). XP, streaks, subscriptions and phase gates are deferred (ADR-0007).
 - Content is reviewed in Git and published to the database; answer keys stay on the server (ADR-0005).
 - Automated Writing feedback ships first, behind a modular interface. Writing is stored temporarily with consent. No learner audio is uploaded until the Speaking design is approved (ADR-0003).
 - Revalidate hosting provider terms and free-tier limits before deployment; do not assume historical limits remain current.
@@ -54,7 +54,7 @@ The Curriculum, Blueprint, Audit Log and Framework are working drafts, and parts
 
 ## Open checks before implementation
 1. Decide whether internal documents stay in this public repository, and which license applies.
-2. Write the full schema specification, including RLS policies and acceptance tests.
+2. Turn the [schema specification](architecture/database-schema.md) into reviewed migrations with RLS tests.
 3. Create the private item repository, the replacement Form A/B and the review pool.
 4. Settle the number of questions per P1-U001 session.
 5. Define the browser support matrix and speech-feature fallback UX.
@@ -64,4 +64,4 @@ The Curriculum, Blueprint, Audit Log and Framework are working drafts, and parts
 2. Write consent, retention, deletion and export procedures.
 3. Produce fixed Listening recordings.
 4. Test database backup and restore.
-5. Define XP and streak rules before building gamification.
+5. Confirm that scheduled deletion works on the chosen hosting plan.

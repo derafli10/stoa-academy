@@ -29,6 +29,9 @@ The README and PRD milestone M0 required a private repository. The repository is
 | §1.3, §10.2 | Essays and audio not stored by default | Temporary storage with consent | ADR-0003 |
 | §9.2 | No session progress object | Session progress and activity responses persisted | ADR-0004 |
 | §7.2 | One `error_code` per item | `error_code` per answer option | ADR-0004 |
+| §2.2, FR-017 | Basic XP and streaks in the MVP | Deferred until rules are defined | ADR-0007 |
+| §9.2 | `criterion_reviews` and `phase_gate_decisions` required | Replaced by calibration ratings; phase gates deferred | ADR-0007 |
+| FR-016, §9.1 | Subscription and entitlement state modelled | Deferred until payments enter scope | ADR-0007 |
 | §8.3 | Full monorepo layout | Light monorepo; other packages added when needed | ADR-0006 |
 | §15, M0 | Private GitHub repository | Public repository plus private item repository | This ADR |
 
