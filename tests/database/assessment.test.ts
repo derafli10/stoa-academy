@@ -54,7 +54,7 @@ describe("taking a form", () => {
   it("returns the questions in order without answers", async () => {
     const attempt = await start();
     expect(attempt.items).toMatchObject([
-      { itemVersionId: grammar, position: 1, responseType: "choice", response: null },
+      { itemVersionId: grammar, position: 1, domain: "GRA", responseType: "choice", response: null },
       { itemVersionId: listening, position: 2, stimulus: { kind: "audio", isScorable: false } },
     ]);
     expect(JSON.stringify(attempt)).not.toMatch(/SECRET|accepted|rationale|transcript/i);
@@ -127,7 +127,14 @@ describe("submitting a form", () => {
       rawScore: 1,
       maxScore: 1,
       items: [
-        { itemVersionId: grammar, status: "answered", isCorrect: true, rationale: "SECRET-RATIONALE" },
+        {
+          itemVersionId: grammar,
+          domain: "GRA",
+          prompt: { instruction: "Fake instruction" },
+          status: "answered",
+          isCorrect: true,
+          rationale: "SECRET-RATIONALE",
+        },
         { itemVersionId: listening, status: "not_scorable", isCorrect: null, transcript: "SECRET-TRANSCRIPT" },
       ],
     });
@@ -200,6 +207,79 @@ describe("submitting a form", () => {
     );
     await expect(learner.submitAttempt(attemptId)).rejects.toThrow("attempt is not open");
     await expect(start()).rejects.toThrow("form was already completed");
+  });
+});
+
+describe("get_assessments", () => {
+  type Assessment = { formId: number; form: string; status: string; opensAt: string | null };
+  const list = (api = learner, unit = "P1-U001") =>
+    api.call<Assessment[]>("get_assessments", unit);
+
+  it("lists the forms of a unit before the first attempt", async () => {
+    expect(await list()).toEqual([
+      {
+        formId: await formId(database, "ASM-P1-U001-UNIT-A"),
+        form: "A",
+        status: "not_started",
+        // The question without a recording does not count.
+        questionCount: 1,
+        opensAt: null,
+        attemptId: null,
+        rawScore: null,
+        maxScore: null,
+      },
+      expect.objectContaining({ form: "B", status: "locked", opensAt: null }),
+    ]);
+  });
+
+  it("follows the learner's own attempt", async () => {
+    const { attemptId } = await start();
+    expect(await list()).toMatchObject([{ status: "in_progress", attemptId }, { status: "locked" }]);
+    expect(await list(other)).toMatchObject([
+      { status: "not_started", attemptId: null },
+      { status: "locked" },
+    ]);
+    await learner.call("save_answer", attemptId, grammar, "b");
+    await learner.submitAttempt(attemptId);
+    expect(await list()).toMatchObject([
+      { status: "completed", attemptId, rawScore: 1, maxScore: 1 },
+      { status: "locked" },
+    ]);
+  });
+
+  it("agrees with start_attempt on when Form B opens", async () => {
+    await learner.submitAttempt((await start()).attemptId);
+    const [, waiting] = await list();
+    const [due] = await learner.read<{ due: Date }>(
+      "select completed_at + interval '72 hours' as due from public.assessment_attempts",
+    );
+    expect(new Date(waiting?.opensAt ?? 0)).toEqual(due?.due);
+    await age(3);
+    expect((await list())[1]).toMatchObject({ status: "not_started", opensAt: null });
+    await start(learner, "B");
+    expect((await list())[1]).toMatchObject({ status: "in_progress" });
+  });
+
+  it("keeps the version that the learner started", async () => {
+    const before = await formId(database, "ASM-P1-U001-UNIT-A");
+    await start();
+    const unit = fakeUnit();
+    await queryAs(database, { role: "service_role" }, "select public.publish_content($1)", [
+      {
+        forms: unit.forms
+          .filter(({ formKey }) => formKey.endsWith("A"))
+          .map((form) => ({ ...form, version: 2 })),
+      },
+    ]);
+    expect((await list())[0]).toMatchObject({ formId: before, status: "in_progress" });
+    expect((await list(other))[0]).toMatchObject({
+      formId: await formId(database, "ASM-P1-U001-UNIT-A"),
+      status: "not_started",
+    });
+  });
+
+  it("is empty for an unknown unit", async () => {
+    expect(await list(learner, "P1-U404")).toEqual([]);
   });
 });
 

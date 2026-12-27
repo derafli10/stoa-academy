@@ -30,7 +30,7 @@ Hubungkan proyek. Ganti `REF` dengan 20 huruf di alamat dashboard proyek:
 pnpm exec supabase link REF
 ```
 
-Lihat dulu apa yang akan dipasang. Seharusnya ada tujuh migrasi:
+Lihat dulu apa yang akan dipasang. Seharusnya ada delapan migrasi:
 
 ```powershell
 pnpm exec supabase db push --remote --dry-run
@@ -108,6 +108,7 @@ Buka **SQL Editor** di dashboard proyek pengembangan, tempel, lalu jalankan. Set
 - [ ] Jawaban tetap ada setelah halaman dimuat ulang.
 - [ ] Sesi yang belum selesai bisa dilanjutkan dari perangkat atau browser lain.
 - [ ] Jawaban “do not” di sesi 4 muncul di **Lihat jadwal ulang**, dan bisa diulang keesokan harinya.
+- [ ] **Tes A** bisa dihentikan, dilanjutkan, lalu dikirim. Hasilnya tampil per bagian dan **Tes B** menampilkan tanggal bukanya.
 
 ## Jika bermasalah
 

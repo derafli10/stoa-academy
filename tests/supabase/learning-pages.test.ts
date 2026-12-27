@@ -125,13 +125,38 @@ describe("learning pages of a signed-in learner", () => {
     expect(visible((await budiPages.open("/belajar/ulang")).text)).toContain("Belum ada kesalahan");
   });
 
+  it("open the Unit Assessment, its result and the next form for this learner only", async () => {
+    const test = `${unit}/tes/a`;
+    expect(visible((await anaPages.open(test)).text)).toContain("Mulai tes");
+    const [form] = await ana.call<{ formId: number }[]>("get_assessments", {
+      p_unit_code: "P1-U099",
+    });
+    // Opening the page must not start the attempt.
+    expect(form).toMatchObject({ status: "not_started" });
+    const { attemptId } = await ana.call<{ attemptId: string }>("start_attempt", {
+      p_form_id: form?.formId,
+    });
+    const taking = await anaPages.open(test);
+    expect(visible(taking.text)).toContain("Bagian 1 dari 5");
+    for (const { itemKey, key } of bundle.items) {
+      if (key && itemKey.startsWith("ASM")) expect(taking.text).not.toContain(key.rationale);
+    }
+    await ana.call("submit_attempt", { p_request_id: randomUUID(), p_attempt_id: attemptId });
+    const result = visible((await anaPages.open(test)).text);
+    expect(result).toContain("Hasil Tes A");
+    expect(result).toContain("Belum dinilai");
+    expect(visible((await anaPages.open(`${unit}/tes/b`)).text)).toMatch(/Terbuka \p{L}+, \d/u);
+    expect(visible((await budiPages.open(test)).text)).toContain("Mulai tes");
+    expect(visible((await budiPages.open(`${unit}/tes/b`)).text)).toContain("setelah Tes A");
+  });
+
   it("show the dashboard", async () => {
     const { status, text } = await anaPages.open("/belajar");
     expect(status).toBe(200);
     expect(visible(text)).toContain("Lanjutkan belajar");
   });
 
-  it.each([`${unit}/9`, `${unit}/abc`, "/belajar/P1-U404", "/belajar/P1-U404/1"])(
+  it.each([`${unit}/9`, `${unit}/tes/z`, `${unit}/tes/abc`, `${unit}/abc`, "/belajar/P1-U404", "/belajar/P1-U404/1"])(
     "show a missing page for %s",
     async (path) => {
       expect((await anaPages.open(path)).status).toBe(404);

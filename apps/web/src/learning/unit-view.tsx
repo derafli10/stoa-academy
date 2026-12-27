@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { id } from "@/messages/id";
 
-type Props = Readonly<{ title: string; summary: string; children: ReactNode }>;
+type Props = Readonly<{ title: string; summary: string; children: ReactNode; assessment: ReactNode }>;
 
-export function UnitView({ title, summary, children }: Props) {
-  const { learn } = id;
+export function UnitView({ title, summary, children, assessment }: Props) {
   return (
     <>
       <h1 lang="en" className="text-3xl font-bold">
@@ -14,9 +13,9 @@ export function UnitView({ title, summary, children }: Props) {
       {children}
       <section aria-labelledby="assessment" className="mt-10">
         <h2 id="assessment" className="text-xl font-bold">
-          {learn.assessmentHeading}
+          {id.assessment.heading}
         </h2>
-        <p className="mt-2 text-muted">{learn.assessmentClosed}</p>
+        {assessment}
       </section>
     </>
   );

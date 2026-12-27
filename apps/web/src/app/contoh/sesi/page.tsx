@@ -9,7 +9,11 @@ export const metadata: Metadata = { title: `${sampleUnit.title} | ${id.meta.titl
 
 export default function SampleUnitPage() {
   return (
-    <UnitView title={sampleUnit.title} summary={sampleUnit.summary}>
+    <UnitView
+      title={sampleUnit.title}
+      summary={sampleUnit.summary}
+      assessment={<p className="mt-2 text-muted">{id.learn.assessmentSample}</p>}
+    >
       <SampleSessionList sessions={sampleSessions} unitHref={sampleHref} />
     </UnitView>
   );

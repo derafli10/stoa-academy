@@ -12,9 +12,9 @@ export type SampleItem = DiagnosableItem &
   Readonly<{ question: Question; rationale: string; pattern?: ErrorPattern }>;
 
 const affirmative = "grammar.tense.present_simple.affirmative";
-const missingS: ErrorPattern = { conceptKey: affirmative, errorCode: "verb_form_missing_s" };
-const beWithVerb: ErrorPattern = { conceptKey: affirmative, errorCode: "be_with_base_verb" };
-const wrongDo: ErrorPattern = {
+export const missingS: ErrorPattern = { conceptKey: affirmative, errorCode: "verb_form_missing_s" };
+export const beWithVerb: ErrorPattern = { conceptKey: affirmative, errorCode: "be_with_base_verb" };
+export const wrongDo: ErrorPattern = {
   conceptKey: "grammar.tense.present_simple.negative",
   errorCode: "do_does_agreement",
 };
@@ -28,7 +28,7 @@ type ChoiceInput = {
   rationale: string;
   errorMap?: SampleItem["errorMap"];
 };
-const choice = ({ key, domain, stem, options, correct, rationale, errorMap }: ChoiceInput) => ({
+export const choice = ({ key, domain, stem, options, correct, rationale, errorMap }: ChoiceInput) => ({
   question: {
     itemKey: key,
     instruction: "Choose the best answer.",
@@ -125,7 +125,7 @@ export const sampleItems: Readonly<Record<string, SampleItem>> = Object.fromEntr
   items.map((item) => [item.question.itemKey, item]),
 );
 
-const missingDo: ErrorPattern = {
+export const missingDo: ErrorPattern = {
   conceptKey: "grammar.tense.present_simple.negative",
   errorCode: "auxiliary_missing",
 };

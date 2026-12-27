@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient, getAuthConfig, requireAccount } from "@/auth/server";
+import { readAssessments, readAttempt, readAttemptResult } from "./assessment";
 import { readDashboard } from "./dashboard";
 import { readLesson, type Lesson } from "./lesson-data";
 import { readReviewQueue } from "./reviews";
@@ -44,6 +45,17 @@ export async function getReviewQueue() {
   if (error) throw new Error(`Could not read the review queue: ${error.code}`);
   return readReviewQueue(data);
 }
+
+export const getAssessments = cache(async (unitCode: string) =>
+  readAssessments(await callDatabase("get_assessments", { p_unit_code: unitCode })),
+);
+
+/** Only for an attempt that is already open. Starting one is the learner's own decision. */
+export const resumeAttempt = async (formId: number) =>
+  readAttempt(await callDatabase("start_attempt", { p_form_id: formId }));
+
+export const getAttemptResult = async (attemptId: string) =>
+  readAttemptResult(await callDatabase("get_attempt_result", { p_attempt_id: attemptId }));
 
 export async function getLesson(unitCode: string, number: number): Promise<Lesson | null> {
   const stored = await callDatabase("get_session", {

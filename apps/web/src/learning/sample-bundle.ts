@@ -1,5 +1,6 @@
 import type { Domain } from "@stoa/shared-types";
 import type { SessionPayload } from "./lesson-data";
+import { sampleForms } from "./sample-forms";
 import { sampleItems, sampleReviewItems, sampleUnit, type SampleItem } from "./sample-lessons";
 
 /** The sample lessons in the form that the database function publish_content accepts. */
@@ -47,7 +48,13 @@ const usesPassage = (itemKey: string) =>
     ),
   );
 
-function toItem(item: SampleItem, kind: "session" | "review") {
+type Stimulus = { stimulusKey: string; version: number } | null;
+
+function toItem(
+  item: SampleItem,
+  kind: "session" | "assessment" | "review",
+  stimulus: Stimulus = null,
+) {
   const { question, key, domain, errorMap, rationale } = item;
   const { itemKey, ...prompt } = question;
   return {
@@ -62,7 +69,7 @@ function toItem(item: SampleItem, kind: "session" | "review") {
     prompt: prompt as Record<string, unknown>,
     maxPoints: key.maxPoints,
     feedbackKey: `${itemKey}-FEEDBACK`,
-    stimulus: usesPassage(itemKey) ? { stimulusKey: passageKey, version } : null,
+    stimulus,
     rubric: null as { rubricKey: string; version: number } | null,
     key: {
       answerKeyVersion: version,
@@ -98,6 +105,28 @@ const writingItems = sampleUnit.sessions.flatMap(({ sessionKey, blocks }) =>
         ]
       : [],
   ),
+);
+
+const noticeKey = (formKey: string) => `${formKey}-NOTICE`;
+const audioKey = (formKey: string) => `${formKey}-AUDIO`;
+const textStimulus = (stimulusKey: string, text: string) => ({
+  stimulusKey,
+  version,
+  kind: "text",
+  body: { text },
+  assetPath: null,
+  isScorable: true,
+  transcript: null,
+});
+const formItems = sampleForms.flatMap(({ formKey, items }) =>
+  items.map((item) => {
+    const keys: Partial<Record<Domain, string>> = {
+      REA: noticeKey(formKey),
+      LIS: audioKey(formKey),
+    };
+    const stimulusKey = keys[item.domain];
+    return toItem(item, "assessment", stimulusKey ? { stimulusKey, version } : null);
+  }),
 );
 
 const reviewItems = sampleReviewItems.map((item) => toItem(item, "review"));
@@ -137,18 +166,31 @@ export const sampleBundle = {
   rubrics: [
     { rubricKey, version, criteria: [{ code: "sample", label: "Contoh, tidak dipakai menilai" }] },
   ],
-  stimuli: passages.map((text) => ({
-    stimulusKey: passageKey,
-    version,
-    kind: "text",
-    body: { text },
-    assetPath: null,
-    isScorable: true,
-    transcript: null,
-  })),
+  stimuli: [
+    ...passages.map((text) => textStimulus(passageKey, text)),
+    ...sampleForms.flatMap(({ formKey, notice, script }) => [
+      textStimulus(noticeKey(formKey), notice),
+      {
+        stimulusKey: audioKey(formKey),
+        version,
+        kind: "audio",
+        body: {},
+        assetPath: null,
+        isScorable: false,
+        transcript: script,
+      },
+    ]),
+  ],
   items: [
-    ...Object.values(sampleItems).map((item) => toItem(item, "session")),
+    ...Object.values(sampleItems).map((item) =>
+      toItem(
+        item,
+        "session",
+        usesPassage(item.question.itemKey) ? { stimulusKey: passageKey, version } : null,
+      ),
+    ),
     ...writingItems,
+    ...formItems,
     ...reviewItems,
   ],
   sessions: sampleUnit.sessions.map((session) => {
@@ -192,4 +234,12 @@ export const sampleBundle = {
       }),
     };
   }),
+  forms: sampleForms.map(({ formKey, items }) => ({
+    formKey,
+    version,
+    formType: "unit",
+    blueprintVersion: "sample-1",
+    policyVersion: "sample-1",
+    items: items.map(({ question }) => ({ itemKey: question.itemKey, version })),
+  })),
 };
