@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isInAppBrowser, parseLoginNotice, parseOnboarding, readAuthConfig } from "./rules";
+import { isDeletionConfirmed, isInAppBrowser, parseLoginNotice, parseOnboarding, readAuthConfig } from "./rules";
 
 describe("login configuration", () => {
   const complete = {
@@ -55,7 +55,7 @@ describe("in-app browsers", () => {
 });
 
 describe("login notices", () => {
-  it.each(["cancelled", "failed", "signed_out"])("accept %s", (notice) => {
+  it.each(["cancelled", "failed", "signed_out", "deleted"])("accept %s", (notice) => {
     expect(parseLoginNotice(notice)).toBe(notice);
   });
 
@@ -65,6 +65,16 @@ describe("login notices", () => {
       expect(parseLoginNotice(notice)).toBeNull();
     },
   );
+});
+
+describe("confirming account deletion", () => {
+  it.each(["HAPUS", " hapus "])("accepts %j", (word) => {
+    expect(isDeletionConfirmed(word)).toBe(true);
+  });
+
+  it.each([null, "", "HAPUS AKUN", "ya", new File([], "HAPUS")])("refuses %j", (word) => {
+    expect(isDeletionConfirmed(word)).toBe(false);
+  });
 });
 
 describe("onboarding form", () => {

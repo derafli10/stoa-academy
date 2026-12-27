@@ -24,6 +24,7 @@ const callable = {
     [
       "complete_onboarding",
       "complete_session",
+      "delete_my_account",
       "get_assessments",
       "get_attempt_result",
       "save_answer",
@@ -39,9 +40,13 @@ const callable = {
   ),
   ].sort(),
   service_role: [
+    "private.erase_user",
     "private.publish_content",
+    "private.purge_expired",
     "private.set_role",
+    "public.erase_user",
     "public.publish_content",
+    "public.purge_expired",
     "public.set_role",
   ],
 };
@@ -54,6 +59,7 @@ describe("every object in public and private", () => {
     expect(tables).toEqual([
       "app_settings",
       "audit_log",
+      "erasure_log",
       "item_error_map",
       "item_keys",
       "processed_requests",

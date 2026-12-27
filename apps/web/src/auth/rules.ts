@@ -40,12 +40,16 @@ export function isInAppBrowser(userAgent: string | null): boolean {
   );
 }
 
-const loginNotices = ["cancelled", "failed", "signed_out"] as const;
+const loginNotices = ["cancelled", "failed", "signed_out", "deleted"] as const;
 export type LoginNotice = (typeof loginNotices)[number];
 
 export function parseLoginNotice(value: unknown): LoginNotice | null {
   return loginNotices.find((notice) => notice === value) ?? null;
 }
+
+/** Learners type a word, because deleting an account cannot be undone. */
+export const isDeletionConfirmed = (value: FormDataEntryValue | null) =>
+  typeof value === "string" && value.trim().toUpperCase() === "HAPUS";
 
 const defaultTimezone = "Asia/Jakarta";
 

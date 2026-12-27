@@ -8,6 +8,7 @@ import { getAccount } from "@/auth/server";
 import { textButton } from "@/components/styles";
 import { SubmitButton } from "@/components/submit-button";
 import { id } from "@/messages/id";
+import { ClearDrafts } from "./clear-drafts";
 import { CopyAddress } from "./copy-address";
 
 const { login, meta } = id;
@@ -34,6 +35,7 @@ export default async function LoginPage({ searchParams }: Props) {
           {login.notices[notice]}
         </p>
       ) : null}
+      {notice === "deleted" ? <ClearDrafts /> : null}
       <p className="mt-4 text-lg leading-relaxed">{login.intro}</p>
       <p className="mt-3 text-lg leading-relaxed">{login.adultsOnly}</p>
 

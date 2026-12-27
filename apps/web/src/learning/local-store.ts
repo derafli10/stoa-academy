@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import { z } from "zod";
+import type { Drafts } from "./drafts";
 import { emptyProgress, parseProgress, type Progress } from "./progress";
 
 /** A value that is saved in this browser and shared by the whole page. */
@@ -66,7 +67,7 @@ export const useProgress = createLocalStore<Progress>(
 const draftsSchema = z.record(z.string(), z.string());
 
 /** Writing of signed-in learners. It is not sent to the server. */
-export const useDrafts = createLocalStore<Readonly<Record<string, string>>>(
+export const useDrafts = createLocalStore<Drafts>(
   "stoa-drafts:v1",
   {},
   (stored) => (stored === null ? {} : draftsSchema.parse(JSON.parse(stored))),
