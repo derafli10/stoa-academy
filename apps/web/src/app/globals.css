@@ -7,5 +7,29 @@
   --color-line: #d5dbd8;
   --color-brand: #0c6157;
   --color-sun: #f2b84b;
+  --color-good: #17603a;
+  --color-good-soft: #e5f2e9;
+  --color-miss: #8a3112;
+  --color-miss-soft: #fbeae2;
   --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
+}
+
+@layer components {
+  .progress-bar {
+    appearance: none;
+    height: 0.5rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-line);
+  }
+  .progress-bar::-webkit-progress-bar {
+    background: var(--color-line);
+  }
+  .progress-bar::-webkit-progress-value {
+    background: var(--color-brand);
+  }
+  .progress-bar::-moz-progress-bar {
+    background: var(--color-brand);
+  }
 }

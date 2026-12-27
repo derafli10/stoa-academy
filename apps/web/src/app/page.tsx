@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { primaryButton } from "@/components/styles";
 import { id } from "@/messages/id";
 
 export default function HomePage() {
@@ -16,6 +18,9 @@ export default function HomePage() {
             {home.heading}
           </h1>
           <p className="mt-5 max-w-prose text-lg leading-relaxed text-muted">{home.intro}</p>
+          <Link href="/belajar" className={`${primaryButton} mt-8`}>
+            {home.tryDemo}
+          </Link>
         </div>
 
         <section aria-labelledby="unit-title">
