@@ -1,0 +1,313 @@
+[
+  {
+    "name": "new mistake is due after one day",
+    "event": "error",
+    "state": null,
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 1,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-02T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-03-01T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "repeated error restarts stage 1 and is counted",
+    "event": "error",
+    "state": {
+      "stage": 3,
+      "wrongCount": 2,
+      "nextReviewAt": "2026-03-01T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 1,
+      "wrongCount": 3,
+      "nextReviewAt": "2026-03-02T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-03-01T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "cleared mistake reopens",
+    "event": "error",
+    "state": {
+      "stage": 4,
+      "wrongCount": 2,
+      "nextReviewAt": null,
+      "masteredAt": "2026-02-24T23:30:00.000Z",
+      "lastSeenAt": "2026-02-24T23:30:00.000Z"
+    },
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 1,
+      "wrongCount": 3,
+      "nextReviewAt": "2026-03-02T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-03-01T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "correct review at stage 1",
+    "event": "review",
+    "state": {
+      "stage": 1,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-01T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": true,
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 2,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-04T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-03-01T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "correct review at stage 2",
+    "event": "review",
+    "state": {
+      "stage": 2,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-01T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": true,
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 3,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-08T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-03-01T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "correct review at stage 3 clears the mistake",
+    "event": "review",
+    "state": {
+      "stage": 3,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-01T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": true,
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 4,
+      "wrongCount": 1,
+      "nextReviewAt": null,
+      "masteredAt": "2026-03-01T23:30:00.000Z",
+      "lastSeenAt": "2026-03-01T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "wrong review at stage 1",
+    "event": "review",
+    "state": {
+      "stage": 1,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-01T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": false,
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 1,
+      "wrongCount": 2,
+      "nextReviewAt": "2026-03-02T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-03-01T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "wrong review at stage 3 returns to stage 1",
+    "event": "review",
+    "state": {
+      "stage": 3,
+      "wrongCount": 2,
+      "nextReviewAt": "2026-03-01T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": false,
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 1,
+      "wrongCount": 3,
+      "nextReviewAt": "2026-03-02T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-03-01T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "late review at stage 1 is scheduled from completion",
+    "event": "review",
+    "state": {
+      "stage": 1,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-01T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": true,
+    "now": "2026-03-11T23:30:00.000Z",
+    "expected": {
+      "stage": 2,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-14T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-03-11T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "late review at stage 2 is scheduled from completion",
+    "event": "review",
+    "state": {
+      "stage": 2,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-01T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": true,
+    "now": "2026-03-11T23:30:00.000Z",
+    "expected": {
+      "stage": 3,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-18T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-03-11T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "late review at stage 3 clears at completion",
+    "event": "review",
+    "state": {
+      "stage": 3,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-01T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": true,
+    "now": "2026-03-11T23:30:00.000Z",
+    "expected": {
+      "stage": 4,
+      "wrongCount": 1,
+      "nextReviewAt": null,
+      "masteredAt": "2026-03-11T23:30:00.000Z",
+      "lastSeenAt": "2026-03-11T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "late wrong review is scheduled from completion",
+    "event": "review",
+    "state": {
+      "stage": 2,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-01T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": false,
+    "now": "2026-03-11T23:30:00.000Z",
+    "expected": {
+      "stage": 1,
+      "wrongCount": 2,
+      "nextReviewAt": "2026-03-12T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-03-11T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "early correct practice changes nothing",
+    "event": "review",
+    "state": {
+      "stage": 2,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-02T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": true,
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 2,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-02T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "early wrong practice changes nothing",
+    "event": "review",
+    "state": {
+      "stage": 2,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-02T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": false,
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 2,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-02T23:30:00.000Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "one millisecond early is not due",
+    "event": "review",
+    "state": {
+      "stage": 1,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-01T23:30:00.001Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    },
+    "isCorrect": true,
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 1,
+      "wrongCount": 1,
+      "nextReviewAt": "2026-03-01T23:30:00.001Z",
+      "masteredAt": null,
+      "lastSeenAt": "2026-02-28T23:30:00.000Z"
+    }
+  },
+  {
+    "name": "cleared mistake ignores a review",
+    "event": "review",
+    "state": {
+      "stage": 4,
+      "wrongCount": 2,
+      "nextReviewAt": null,
+      "masteredAt": "2026-02-24T23:30:00.000Z",
+      "lastSeenAt": "2026-02-24T23:30:00.000Z"
+    },
+    "isCorrect": true,
+    "now": "2026-03-01T23:30:00.000Z",
+    "expected": {
+      "stage": 4,
+      "wrongCount": 2,
+      "nextReviewAt": null,
+      "masteredAt": "2026-02-24T23:30:00.000Z",
+      "lastSeenAt": "2026-02-24T23:30:00.000Z"
+    }
+  }
+]

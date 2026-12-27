@@ -1,0 +1,236 @@
+[
+  {
+    "name": "correct option",
+    "key": {
+      "type": "choice",
+      "correctOption": "b",
+      "maxPoints": 1
+    },
+    "response": "b",
+    "expected": {
+      "status": "answered",
+      "isCorrect": true,
+      "awardedPoints": 1,
+      "maxPoints": 1
+    }
+  },
+  {
+    "name": "wrong option",
+    "key": {
+      "type": "choice",
+      "correctOption": "b",
+      "maxPoints": 1
+    },
+    "response": "a",
+    "expected": {
+      "status": "answered",
+      "isCorrect": false,
+      "awardedPoints": 0,
+      "maxPoints": 1
+    }
+  },
+  {
+    "name": "option codes are compared exactly",
+    "key": {
+      "type": "choice",
+      "correctOption": "b",
+      "maxPoints": 1
+    },
+    "response": "B",
+    "expected": {
+      "status": "answered",
+      "isCorrect": false,
+      "awardedPoints": 0,
+      "maxPoints": 1
+    }
+  },
+  {
+    "name": "no response is omitted, not wrong",
+    "key": {
+      "type": "choice",
+      "correctOption": "b",
+      "maxPoints": 1
+    },
+    "response": null,
+    "expected": {
+      "status": "omitted",
+      "isCorrect": null,
+      "awardedPoints": 0,
+      "maxPoints": 1
+    }
+  },
+  {
+    "name": "empty response is omitted",
+    "key": {
+      "type": "choice",
+      "correctOption": "b",
+      "maxPoints": 1
+    },
+    "response": "",
+    "expected": {
+      "status": "omitted",
+      "isCorrect": null,
+      "awardedPoints": 0,
+      "maxPoints": 1
+    }
+  },
+  {
+    "name": "spaces only are omitted",
+    "key": {
+      "type": "choice",
+      "correctOption": "b",
+      "maxPoints": 1
+    },
+    "response": "   ",
+    "expected": {
+      "status": "omitted",
+      "isCorrect": null,
+      "awardedPoints": 0,
+      "maxPoints": 1
+    }
+  },
+  {
+    "name": "tab and newline only are omitted",
+    "key": {
+      "type": "text",
+      "acceptedAnswers": [
+        "does not",
+        "doesn't"
+      ],
+      "maxPoints": 2
+    },
+    "response": "\t\n",
+    "expected": {
+      "status": "omitted",
+      "isCorrect": null,
+      "awardedPoints": 0,
+      "maxPoints": 2
+    }
+  },
+  {
+    "name": "accepted answer",
+    "key": {
+      "type": "text",
+      "acceptedAnswers": [
+        "does not",
+        "doesn't"
+      ],
+      "maxPoints": 2
+    },
+    "response": "does not",
+    "expected": {
+      "status": "answered",
+      "isCorrect": true,
+      "awardedPoints": 2,
+      "maxPoints": 2
+    }
+  },
+  {
+    "name": "letter case and spacing are ignored",
+    "key": {
+      "type": "text",
+      "acceptedAnswers": [
+        "does not",
+        "doesn't"
+      ],
+      "maxPoints": 2
+    },
+    "response": "  Does   NOT ",
+    "expected": {
+      "status": "answered",
+      "isCorrect": true,
+      "awardedPoints": 2,
+      "maxPoints": 2
+    }
+  },
+  {
+    "name": "accepted variant",
+    "key": {
+      "type": "text",
+      "acceptedAnswers": [
+        "does not",
+        "doesn't"
+      ],
+      "maxPoints": 2
+    },
+    "response": "doesn't",
+    "expected": {
+      "status": "answered",
+      "isCorrect": true,
+      "awardedPoints": 2,
+      "maxPoints": 2
+    }
+  },
+  {
+    "name": "curly apostrophe is accepted",
+    "key": {
+      "type": "text",
+      "acceptedAnswers": [
+        "does not",
+        "doesn't"
+      ],
+      "maxPoints": 2
+    },
+    "response": "doesn’t",
+    "expected": {
+      "status": "answered",
+      "isCorrect": true,
+      "awardedPoints": 2,
+      "maxPoints": 2
+    }
+  },
+  {
+    "name": "different answer",
+    "key": {
+      "type": "text",
+      "acceptedAnswers": [
+        "does not",
+        "doesn't"
+      ],
+      "maxPoints": 2
+    },
+    "response": "do not",
+    "expected": {
+      "status": "answered",
+      "isCorrect": false,
+      "awardedPoints": 0,
+      "maxPoints": 2
+    }
+  },
+  {
+    "name": "missing apostrophe is a spelling error",
+    "key": {
+      "type": "text",
+      "acceptedAnswers": [
+        "does not",
+        "doesn't"
+      ],
+      "maxPoints": 2
+    },
+    "response": "doesnt",
+    "expected": {
+      "status": "answered",
+      "isCorrect": false,
+      "awardedPoints": 0,
+      "maxPoints": 2
+    }
+  },
+  {
+    "name": "extra word",
+    "key": {
+      "type": "text",
+      "acceptedAnswers": [
+        "does not",
+        "doesn't"
+      ],
+      "maxPoints": 2
+    },
+    "response": "does not work",
+    "expected": {
+      "status": "answered",
+      "isCorrect": false,
+      "awardedPoints": 0,
+      "maxPoints": 2
+    }
+  }
+]

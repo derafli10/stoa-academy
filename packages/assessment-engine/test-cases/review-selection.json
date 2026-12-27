@@ -1,0 +1,94 @@
+[
+  {
+    "name": "first unused item",
+    "pool": [
+      "REV-P1-U001-GRA-001",
+      "REV-P1-U001-GRA-002",
+      "REV-P1-U001-GRA-003"
+    ],
+    "seenAt": {
+      "REV-P1-U001-GRA-001": "2026-03-02T23:30:00.000Z"
+    },
+    "openElsewhere": [],
+    "expected": {
+      "itemKey": "REV-P1-U001-GRA-002",
+      "isRepeat": false
+    }
+  },
+  {
+    "name": "item open in another review is skipped",
+    "pool": [
+      "REV-P1-U001-GRA-001",
+      "REV-P1-U001-GRA-002",
+      "REV-P1-U001-GRA-003"
+    ],
+    "seenAt": {},
+    "openElsewhere": [
+      "REV-P1-U001-GRA-001"
+    ],
+    "expected": {
+      "itemKey": "REV-P1-U001-GRA-002",
+      "isRepeat": false
+    }
+  },
+  {
+    "name": "used-up pool repeats the least recently seen item",
+    "pool": [
+      "REV-P1-U001-GRA-001",
+      "REV-P1-U001-GRA-002",
+      "REV-P1-U001-GRA-003"
+    ],
+    "seenAt": {
+      "REV-P1-U001-GRA-001": "2026-03-06T23:30:00.000Z",
+      "REV-P1-U001-GRA-002": "2026-03-03T23:30:00.000Z",
+      "REV-P1-U001-GRA-003": "2026-03-10T23:30:00.000Z"
+    },
+    "openElsewhere": [],
+    "expected": {
+      "itemKey": "REV-P1-U001-GRA-002",
+      "isRepeat": true
+    }
+  },
+  {
+    "name": "repeat avoids an item open elsewhere",
+    "pool": [
+      "REV-P1-U001-GRA-001",
+      "REV-P1-U001-GRA-002",
+      "REV-P1-U001-GRA-003"
+    ],
+    "seenAt": {
+      "REV-P1-U001-GRA-001": "2026-03-06T23:30:00.000Z",
+      "REV-P1-U001-GRA-002": "2026-03-03T23:30:00.000Z",
+      "REV-P1-U001-GRA-003": "2026-03-10T23:30:00.000Z"
+    },
+    "openElsewhere": [
+      "REV-P1-U001-GRA-002"
+    ],
+    "expected": {
+      "itemKey": "REV-P1-U001-GRA-001",
+      "isRepeat": true
+    }
+  },
+  {
+    "name": "every item is open elsewhere",
+    "pool": [
+      "REV-P1-U001-GRA-001",
+      "REV-P1-U001-GRA-002",
+      "REV-P1-U001-GRA-003"
+    ],
+    "seenAt": {},
+    "openElsewhere": [
+      "REV-P1-U001-GRA-001",
+      "REV-P1-U001-GRA-002",
+      "REV-P1-U001-GRA-003"
+    ],
+    "expected": null
+  },
+  {
+    "name": "empty pool",
+    "pool": [],
+    "seenAt": {},
+    "openElsewhere": [],
+    "expected": null
+  }
+]
