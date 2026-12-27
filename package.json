@@ -12,11 +12,13 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "pnpm -r typecheck && tsc -p tests",
     "test": "vitest run",
-    "test:supabase": "vitest run --config vitest.supabase.config.ts tests/database && vitest run --config vitest.supabase.config.ts tests/supabase",
+    "test:supabase": "pnpm build && vitest run --config vitest.supabase.config.ts tests/database && vitest run --config vitest.supabase.config.ts tests/supabase",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
     "@types/node": "^24.19.5",
     "@types/pg": "8.23.1",
     "eslint": "9.39.5",

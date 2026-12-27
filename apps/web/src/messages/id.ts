@@ -16,6 +16,59 @@ export const id = {
     disclaimer:
       "Stoa Academy adalah alat belajar mandiri. Kami tidak menjamin skor IELTS, dan hasil latihan di sini bukan skor resmi.",
   },
+  login: {
+    heading: "Masuk",
+    intro: "Masuk dengan akun Google untuk menyimpan progres belajarmu.",
+    adultsOnly:
+      "Saat ini Stoa Academy hanya untuk usia 18 tahun ke atas. Jangan lanjutkan jika kamu belum berusia 18 tahun.",
+    google: "Lanjut dengan Google",
+    opening: "Membuka Google…",
+    data: "Google akan membagikan nama, alamat email, dan foto profilmu kepada kami. Kami tidak bisa melihat kata sandimu.",
+    notConfigured: "Login belum tersedia. Kamu tetap bisa mencoba materi contoh.",
+    notices: {
+      cancelled: "Kamu membatalkan login. Kamu bisa mencobanya lagi kapan saja.",
+      failed: "Login belum berhasil. Coba sekali lagi.",
+      signed_out: "Kamu sudah keluar di perangkat ini.",
+    },
+    inAppHeading: "Buka di Chrome atau Safari",
+    inAppHint:
+      "Google biasanya menolak login dari browser di dalam aplikasi lain. Salin alamat ini, lalu buka di browser biasa.",
+    copy: "Salin alamat",
+    copied: "Alamat sudah disalin.",
+    copyFailed: "Alamat tidak bisa disalin. Pilih “Buka di browser” dari menu aplikasi ini.",
+  },
+  onboarding: {
+    heading: "Sebelum mulai",
+    intro: "Isi sekali saja, lalu akunmu siap dipakai.",
+    nameLabel: "Nama panggilan (boleh dikosongkan)",
+    nameHelp: "Tidak perlu nama asli.",
+    adult: "Aku berusia 18 tahun atau lebih.",
+    dataHeading: "Yang kami simpan",
+    data: [
+      "Nama, alamat email, dan foto profil dari akun Google",
+      "Nama panggilan dan zona waktu",
+      "Progres, jawaban latihan, dan kesalahan yang perlu diulang",
+    ],
+    finish: "Simpan dan lanjut",
+    saving: "Menyimpan…",
+    errors: {
+      age: "Centang pernyataan usia untuk melanjutkan. Stoa Academy hanya untuk usia 18 tahun ke atas.",
+      name: "Nama panggilan paling panjang 50 karakter.",
+      save: "Data belum tersimpan. Coba sekali lagi.",
+    },
+  },
+  account: {
+    heading: "Akun",
+    welcome: "Selamat datang!",
+    welcomeName: (name: string) => `Selamat datang, ${name}!`,
+    notConnected:
+      "Akunmu sudah siap. Materi yang menyimpan progres ke akun belum tersedia, tetapi kamu bisa mencoba materi contoh.",
+    signOut: "Keluar dari akun",
+    signingOut: "Keluar…",
+    errorHeading: "Ada gangguan",
+    errorHint: "Akunmu belum bisa dimuat. Coba lagi sebentar lagi.",
+    tryAgain: "Coba lagi",
+  },
   learn: {
     demo: "Mode contoh. Progres hanya tersimpan di perangkat ini.",
     dashboard: "Belajar",

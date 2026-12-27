@@ -1,6 +1,6 @@
 # Stoa Academy — Engineering Repository
 
-Source repository for the Stoa Academy MVP. The project has an application scaffold and database migrations for content, progress, assessment and MIE. The learning screens at `/belajar` use invented sample lessons and save progress in the browser only. Login does not exist yet, the screens are not connected to the database, and no hosted database exists.
+Source repository for the Stoa Academy MVP. The project has an application scaffold and database migrations for content, progress, assessment and MIE. The learning screens at `/belajar` use invented sample lessons and save progress in the browser only. Google login, onboarding and logout exist but need the [setup guide](docs/guides/login-setup.md). The learning screens are not connected to accounts, and no hosted database exists.
 
 **This repository is public.** Real assessment items and answer keys must not be committed here.
 

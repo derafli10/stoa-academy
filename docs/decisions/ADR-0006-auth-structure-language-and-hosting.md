@@ -20,6 +20,7 @@ The PRD left the login method and hosting provider open, described a larger repo
 1. Google sign-in through Supabase Auth is the only login method in the MVP.
 2. Roles are assigned on the server. New accounts are always learners.
 3. Pilot exports use an anonymous code, not the account identity.
+4. Login runs on the server. Session cookies are not readable by browser scripts, so browser code does not use a Supabase client.
 
 Working assumption, not yet individually confirmed:
 
