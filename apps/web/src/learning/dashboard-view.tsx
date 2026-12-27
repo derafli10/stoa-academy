@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { primaryButton, textButton } from "@/components/styles";
+import { primaryButton, secondaryButton, textButton } from "@/components/styles";
 import { formatDay, nextSession, type Reviews, type SessionSummary } from "@/learning/dashboard";
+import { hasDueReview } from "@/learning/reviews";
 import { id } from "@/messages/id";
 
 type Props = Readonly<{
@@ -8,11 +9,14 @@ type Props = Readonly<{
   unitHref: string;
   reviews: Reviews;
   timeZone?: string;
+  /** Missing in the sample, which has no review page. */
+  reviewHref?: string;
 }>;
 
-export function DashboardView({ sessions, unitHref, reviews, timeZone }: Props) {
+export function DashboardView({ sessions, unitHref, reviews, timeZone, reviewHref }: Props) {
   const { learn } = id;
   const next = nextSession(sessions);
+  const isDue = hasDueReview(reviews.nextAt);
   const done = sessions.filter(({ status }) => status === "completed").length;
 
   return (
@@ -68,10 +72,22 @@ export function DashboardView({ sessions, unitHref, reviews, timeZone }: Props) 
         {reviews.nextAt === null ? (
           <p className="mt-2 text-muted">{learn.reviewNone}</p>
         ) : (
-          <p className="mt-2">
-            {learn.reviewSome(reviews.count, formatDay(reviews.nextAt, timeZone))}{" "}
-            <span className="text-muted">{learn.reviewLater}</span>
-          </p>
+          <>
+            <p className="mt-2">
+              {isDue
+                ? learn.reviewDue
+                : learn.reviewSome(reviews.count, formatDay(reviews.nextAt, timeZone))}{" "}
+              {reviewHref ? null : <span className="text-muted">{learn.reviewLater}</span>}
+            </p>
+            {reviewHref ? (
+              <Link
+                href={reviewHref}
+                className={isDue ? `${secondaryButton} mt-3` : `${textButton} inline-block`}
+              >
+                {isDue ? learn.reviewNow : learn.reviewSchedule}
+              </Link>
+            ) : null}
+          </>
         )}
       </section>
     </>

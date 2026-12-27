@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   finishSession,
   savePosition,
@@ -13,6 +13,7 @@ import { saveDraft, type SavedSession } from "@/learning/progress";
 import { valueOf } from "@/learning/refusals";
 import type { PlayerControls } from "./controls";
 import { SessionPlayer } from "./session-player";
+import { useRequestId } from "./use-request-id";
 
 type Props = Readonly<{ lesson: Lesson; unitCode: string; learnerId: string }>;
 
@@ -20,16 +21,9 @@ type Props = Readonly<{ lesson: Lesson; unitCode: string; learnerId: string }>;
 export function AccountPlayer({ lesson: opened, unitCode, learnerId }: Props) {
   const [lesson, setLesson] = useState(opened);
   const [drafts, updateDrafts] = useDrafts();
-  const request = useRef<{ input: string; id: string } | null>(null);
+  const request = useRequestId();
   const { session, sessionId, hasNext, itemVersions, run } = lesson;
 
-  /** A retry after a lost connection keeps its ID, so the database counts it once. */
-  const requestIdFor = (input: string) => {
-    if (request.current?.input !== input) {
-      request.current = { input, id: crypto.randomUUID() };
-    }
-    return request.current.id;
-  };
   const change = (next: (saved: SavedSession) => Partial<SavedSession>) =>
     setLesson((current) =>
       current.run
@@ -66,13 +60,13 @@ export function AccountPlayer({ lesson: opened, unitCode, learnerId }: Props) {
       if (itemVersionId === undefined) throw new Error(`Unknown question ${itemKey}`);
       const { isMistake, correctAnswers, ...result } = valueOf(
         await submitAnswer({
-          requestId: requestIdFor(`${itemKey}\n${response}`),
+          requestId: request.idFor(`${itemKey}\n${response}`),
           runId: openRunId(),
           itemVersionId,
           response,
         }),
       );
-      request.current = null;
+      request.clear();
       change(({ answers }) => ({
         answers: {
           ...answers,
@@ -90,12 +84,12 @@ export function AccountPlayer({ lesson: opened, unitCode, learnerId }: Props) {
       const reflection = text.trim();
       valueOf(
         await finishSession({
-          requestId: requestIdFor(`finish\n${reflection}`),
+          requestId: request.idFor(`finish\n${reflection}`),
           runId: openRunId(),
           reflection,
         }),
       );
-      request.current = null;
+      request.clear();
       change(() => ({ status: "completed", reflection }));
     },
     draft: (blockKey) => drafts?.[draftKey(blockKey)] ?? "",

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { primaryButton, secondaryButton, textButton } from "@/components/styles";
 import type { Session } from "@/learning/lesson";
 import { errorText } from "@/learning/refusals";
@@ -10,6 +10,7 @@ import { BlockContent } from "./blocks";
 import type { PlayerControls } from "./controls";
 import { FinishStep } from "./finish-step";
 import { SessionResult } from "./session-result";
+import { useHeadingFocus } from "./use-heading-focus";
 
 const { learn, player } = id;
 
@@ -20,27 +21,19 @@ export function SessionPlayer({
 }: Readonly<{ session: Session; hasNext: boolean; controls: PlayerControls }>) {
   const [error, setError] = useState<string | null>(null);
   const [isOpening, startOpening] = useTransition();
-  const moved = useRef(false);
+  const [headingRef, setMoving] = useHeadingFocus();
   const { blocks } = session;
   const { saved } = controls;
-
-  /** After a move, focus goes to the new heading so keyboard and screen-reader users follow. */
-  const focusHeading = (heading: HTMLHeadingElement | null) => {
-    if (heading && moved.current) {
-      heading.focus();
-      moved.current = false;
-    }
-  };
 
   const open = () => {
     if (isOpening) return;
     setError(null);
     startOpening(async () => {
-      moved.current = true;
+      setMoving(true);
       try {
         await controls.open();
       } catch (cause) {
-        moved.current = false;
+        setMoving(false);
         setError(errorText(cause, player.openError));
       }
     });
@@ -82,7 +75,7 @@ export function SessionPlayer({
           saved={saved}
           hasNext={hasNext}
           unitHref={controls.unitHref}
-          headingRef={focusHeading}
+          headingRef={headingRef}
           isOpening={isOpening}
           onRepeat={open}
         />
@@ -95,7 +88,7 @@ export function SessionPlayer({
   const step = Math.min(saved.step, blocks.length);
   const block = blocks[step];
   const move = (target: number) => {
-    moved.current = true;
+    setMoving(true);
     window.scrollTo({ top: 0 });
     controls.goToStep(target);
   };
@@ -121,7 +114,7 @@ export function SessionPlayer({
       <div className="mt-8 min-h-80">
         {block ? (
           <>
-            <h1 ref={focusHeading} key={block.key} tabIndex={-1} className="text-2xl font-bold outline-none">
+            <h1 ref={headingRef} key={block.key} tabIndex={-1} className="text-2xl font-bold outline-none">
               {block.title}
             </h1>
             <BlockContent
@@ -134,14 +127,14 @@ export function SessionPlayer({
           <FinishStep
             session={session}
             answers={saved.answers}
-            headingRef={focusHeading}
+            headingRef={headingRef}
             onOpenStep={move}
             onFinish={async (reflection) => {
-              moved.current = true;
+              setMoving(true);
               try {
                 await controls.finish(reflection);
               } catch (cause) {
-                moved.current = false;
+                setMoving(false);
                 throw cause;
               }
               window.scrollTo({ top: 0 });

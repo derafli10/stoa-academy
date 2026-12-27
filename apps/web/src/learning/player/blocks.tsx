@@ -85,13 +85,7 @@ export function BlockContent({ block, controls }: Props) {
     case "quiz":
       return (
         <>
-          {block.passage ? (
-            <section aria-label={player.passage} className="mt-4 rounded-lg border border-line bg-white p-5">
-              <p lang="en" className="text-lg leading-relaxed">
-                {block.passage}
-              </p>
-            </section>
-          ) : null}
+          {block.passage ? <Passage text={block.passage} /> : null}
           <QuizQuestion
             question={block.question}
             answer={controls.saved?.answers[block.question.itemKey]}
@@ -100,6 +94,19 @@ export function BlockContent({ block, controls }: Props) {
         </>
       );
   }
+}
+
+export function Passage({ text }: Readonly<{ text: string }>) {
+  return (
+    <section
+      aria-label={player.passage}
+      className="mt-4 rounded-lg border border-line bg-white p-5"
+    >
+      <p lang="en" className="text-lg leading-relaxed">
+        {text}
+      </p>
+    </section>
+  );
 }
 
 export function Translation({ text }: Readonly<{ text: string }>) {

@@ -107,6 +107,24 @@ describe("learning pages of a signed-in learner", () => {
     expect((await budiPages.open(`${unit}/1`)).text).not.toContain("palsu");
   });
 
+  it("show due and later reviews of this learner only", async () => {
+    const { sessionId, items } = await session(4);
+    const run = await ana.call<string>("start_session", { p_session_id: sessionId });
+    const answer = () =>
+      ana.call<{ isMistake: boolean }>("submit_activity", {
+        p_request_id: randomUUID(),
+        p_session_progress_id: run,
+        p_item_version_id: items[0]?.itemVersionId,
+        p_response: "a",
+      });
+    expect(await answer()).toMatchObject({ isMistake: true });
+
+    const later = visible((await anaPages.open("/belajar/ulang")).text);
+    expect(later).toContain("Tidak ada yang perlu diulang hari ini");
+    expect(later).toContain("Tertukar antara do dan does");
+    expect(visible((await budiPages.open("/belajar/ulang")).text)).toContain("Belum ada kesalahan");
+  });
+
   it("show the dashboard", async () => {
     const { status, text } = await anaPages.open("/belajar");
     expect(status).toBe(200);

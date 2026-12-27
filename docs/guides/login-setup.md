@@ -107,6 +107,7 @@ Buka **SQL Editor** di dashboard proyek pengembangan, tempel, lalu jalankan. Set
 - [ ] Unit **A robot's day** muncul dengan lima sesi.
 - [ ] Jawaban tetap ada setelah halaman dimuat ulang.
 - [ ] Sesi yang belum selesai bisa dilanjutkan dari perangkat atau browser lain.
+- [ ] Jawaban “do not” di sesi 4 muncul di **Lihat jadwal ulang**, dan bisa diulang keesokan harinya.
 
 ## Jika bermasalah
 

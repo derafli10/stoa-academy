@@ -6,6 +6,9 @@ describe("refusalOf", () => {
   it.each([
     [{ code: "P0001", message: "session is not open" }, "closed"],
     [{ code: "P0001", message: "unit is locked" }, "locked"],
+    [{ code: "P0001", message: "review is not open" }, "reviewed"],
+    [{ code: "P0001", message: "mistake is already cleared" }, "reviewed"],
+    [{ code: "P0001", message: "no review item is available" }, "noReviewItem"],
     [{ code: "P0001", message: "answer is too long" }, null],
     // Only the database's own refusals count, not a network error with the same words.
     [{ code: "", message: "unit is locked" }, null],
