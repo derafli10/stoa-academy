@@ -30,7 +30,7 @@ const progressSchema = z.object({
 
 export type Progress = z.infer<typeof progressSchema>;
 export type SavedAnswer = z.infer<typeof answerSchema>;
-type SessionProgress = z.infer<typeof sessionSchema>;
+export type SavedSession = z.infer<typeof sessionSchema>;
 
 export type AnswerResult = Readonly<{
   isCorrect: boolean;
@@ -52,7 +52,7 @@ export function parseProgress(stored: string | null): Progress {
   }
 }
 
-const freshSession: SessionProgress = {
+const freshSession: SavedSession = {
   status: "in_progress",
   step: 0,
   answers: {},
@@ -62,7 +62,7 @@ const freshSession: SessionProgress = {
 function updateSession(
   progress: Progress,
   sessionKey: string,
-  change: (session: SessionProgress) => Partial<SessionProgress>,
+  change: (session: SavedSession) => Partial<SavedSession>,
 ): Progress {
   const session = progress.sessions[sessionKey] ?? freshSession;
   return {
@@ -127,12 +127,9 @@ export function answerQuestion(
   };
 }
 
-export function missingAnswers(
-  progress: Progress,
-  sessionKey: string,
-  requiredKeys: readonly string[],
-): string[] {
-  const answers = progress.sessions[sessionKey]?.answers ?? {};
+type Answers = SavedSession["answers"];
+
+export function missingAnswers(answers: Answers, requiredKeys: readonly string[]): string[] {
   return requiredKeys.filter((key) => !(key in answers));
 }
 
@@ -144,7 +141,8 @@ export function completeSession(
   requiredKeys: readonly string[],
   reflection: string,
 ): Progress {
-  if (missingAnswers(progress, sessionKey, requiredKeys).length > 0) {
+  const answers = progress.sessions[sessionKey]?.answers ?? {};
+  if (missingAnswers(answers, requiredKeys).length > 0) {
     throw new Error("required questions are missing");
   }
   return updateSession(progress, sessionKey, () => ({
@@ -154,8 +152,7 @@ export function completeSession(
 }
 
 /** Practice result from the latest answers. It is not evidence of mastery. */
-export function scoreOf(progress: Progress, sessionKey: string, keys: readonly string[]) {
-  const answers = progress.sessions[sessionKey]?.answers ?? {};
+export function scoreOf(answers: Answers, keys: readonly string[]) {
   return { correct: keys.filter((key) => answers[key]?.isCorrect).length, total: keys.length };
 }
 
@@ -163,19 +160,10 @@ export function sessionStatus(progress: Progress, sessionKey: string) {
   return progress.sessions[sessionKey]?.status ?? "not_started";
 }
 
-export function nextSessionKey(progress: Progress, sessionKeys: readonly string[]): string | null {
-  return (
-    sessionKeys.find((key) => sessionStatus(progress, key) === "in_progress") ??
-    sessionKeys.find((key) => sessionStatus(progress, key) === "not_started") ??
-    null
-  );
-}
+type Drafts = Readonly<Record<string, string>>;
 
-export function saveDraft(progress: Progress, draftKey: string, text: string): Progress {
-  return { ...progress, drafts: { ...progress.drafts, [draftKey]: text } };
-}
-
-export function deleteDraft(progress: Progress, draftKey: string): Progress {
-  const drafts = Object.entries(progress.drafts).filter(([key]) => key !== draftKey);
-  return { ...progress, drafts: Object.fromEntries(drafts) };
+/** An empty text removes the draft. */
+export function saveDraft(drafts: Drafts, draftKey: string, text: string): Record<string, string> {
+  const others = Object.entries(drafts).filter(([key]) => key !== draftKey);
+  return Object.fromEntries(text === "" ? others : [...others, [draftKey, text]]);
 }

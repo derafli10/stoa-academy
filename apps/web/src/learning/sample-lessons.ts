@@ -8,7 +8,8 @@ import type { AnswerResult } from "./progress";
  * Invented sample lessons about a robot, used to try the interface without a database.
  * They are not Stoa course content. Real items and keys must never be added here (ADR-0002).
  */
-type SampleItem = DiagnosableItem & Readonly<{ question: Question; rationale: string }>;
+export type SampleItem = DiagnosableItem &
+  Readonly<{ question: Question; rationale: string; pattern?: ErrorPattern }>;
 
 const affirmative = "grammar.tense.present_simple.affirmative";
 const missingS: ErrorPattern = { conceptKey: affirmative, errorCode: "verb_form_missing_s" };
@@ -124,6 +125,41 @@ export const sampleItems: Readonly<Record<string, SampleItem>> = Object.fromEntr
   items.map((item) => [item.question.itemKey, item]),
 );
 
+const missingDo: ErrorPattern = {
+  conceptKey: "grammar.tense.present_simple.negative",
+  errorCode: "auxiliary_missing",
+};
+const reviewPool: readonly [ErrorPattern, string, [string, string, string], string][] = [
+  [missingS, "Bipo ___ the kitchen floor.", ["clean", "cleans", "cleaning"], "Bipo sama dengan “he”: cleans."],
+  [missingS, "The small robot ___ hello.", ["say", "says", "saying"], "The small robot sama dengan “it”: says."],
+  [missingS, "She ___ a red battery.", ["need", "needs", "needing"], "She memakai -s: needs."],
+  [beWithVerb, "Bipo ___ in a box.", ["is sleep", "sleeps", "sleeping"], "Untuk kebiasaan, pakai sleeps tanpa is."],
+  [beWithVerb, "The robot ___ fast.", ["is move", "moves", "moving"], "Untuk kebiasaan, pakai moves tanpa is."],
+  [beWithVerb, "He ___ the door at six.", ["is open", "opens", "opening"], "Untuk kebiasaan, pakai opens tanpa is."],
+  [wrongDo, "Bipo ___ eat bread.", ["do not", "does not", "is not"], "Untuk he, pakai does not."],
+  [wrongDo, "She ___ play the drum.", ["do not", "does not", "is not"], "Untuk she, pakai does not."],
+  [wrongDo, "The robot ___ swim.", ["do not", "does not", "is not"], "Untuk it, pakai does not."],
+  [missingDo, "He ___ sing at night.", ["not", "does not", "no"], "Kalimat negatif memerlukan does not."],
+  [missingDo, "Bipo ___ drink tea.", ["not", "does not", "no"], "Kalimat negatif memerlukan does not."],
+  [missingDo, "It ___ make a noise.", ["not", "does not", "no"], "Kalimat negatif memerlukan does not."],
+];
+
+/** Three invented review questions for each error that the sample lessons can detect. */
+export const sampleReviewItems: readonly SampleItem[] = reviewPool.map(
+  ([pattern, stem, options, rationale], index) => ({
+    ...choice({
+      key: `REV-P1-U099-GRA-${String(index + 1).padStart(3, "0")}`,
+      domain: "GRA",
+      stem,
+      options,
+      correct: "b",
+      rationale,
+      errorMap: { a: pattern },
+    }),
+    pattern,
+  }),
+);
+
 function quiz(itemKey: string, passage?: string) {
   const item = sampleItems[itemKey];
   if (!item) throw new Error(`Unknown sample question: ${itemKey}`);
@@ -179,7 +215,7 @@ export const sampleUnit: Unit = {
           key: "tip",
           type: "tip",
           title: "Tambahkan -s",
-          explanation:
+          text:
             "Dalam bahasa Indonesia, kata kerja tidak berubah. Dalam bahasa Inggris, kata kerja untuk he, she, dan it memakai -s.",
           wrong: "Bipo live in a kitchen.",
           right: "Bipo lives in a kitchen.",

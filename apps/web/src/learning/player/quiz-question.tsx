@@ -2,26 +2,26 @@
 
 import { useEffect, useRef, useState, useTransition, type FormEvent, type Ref } from "react";
 import { field, primaryButton, secondaryButton } from "@/components/styles";
-import { submitSampleAnswer } from "@/learning/actions";
 import type { Question } from "@/learning/lesson";
-import { answerQuestion, type Progress, type SavedAnswer } from "@/learning/progress";
+import type { SavedAnswer } from "@/learning/progress";
+import { errorText } from "@/learning/refusals";
 import { id } from "@/messages/id";
+import type { PlayerControls } from "./controls";
 
 const { player } = id;
 
 type Props = Readonly<{
   question: Question;
-  sessionKey: string;
   answer: SavedAnswer | undefined;
-  update: (change: (progress: Progress) => Progress) => void;
+  onAnswer: PlayerControls["answer"];
 }>;
 
-export function QuizQuestion({ question, sessionKey, answer, update }: Props) {
+export function QuizQuestion({ question, answer, onAnswer }: Props) {
   const { itemKey, options } = question;
   const [response, setResponse] = useState(answer?.response ?? "");
   const [isRetrying, setIsRetrying] = useState(false);
   const [willReview, setWillReview] = useState(false);
-  const [hasError, setHasError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [isChecking, startChecking] = useTransition();
   const isChecked = answer !== undefined && !isRetrying;
   const form = useRef<HTMLFormElement>(null);
@@ -41,18 +41,16 @@ export function QuizQuestion({ question, sessionKey, answer, update }: Props) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (response.trim() === "" || isChecking) return;
-    setHasError(false);
+    setError(null);
     startChecking(async () => {
+      wasJustChecked.current = true;
       try {
-        const result = await submitSampleAnswer(itemKey, response);
-        wasJustChecked.current = true;
-        update((progress) =>
-          answerQuestion(progress, sessionKey, itemKey, response, result, new Date()),
-        );
-        setWillReview(result.isMistake);
+        const { isMistake } = await onAnswer(question, response);
+        setWillReview(isMistake);
         setIsRetrying(false);
-      } catch {
-        setHasError(true);
+      } catch (cause) {
+        wasJustChecked.current = false;
+        setError(errorText(cause, player.error));
       }
     });
   };
@@ -107,9 +105,9 @@ export function QuizQuestion({ question, sessionKey, answer, update }: Props) {
         )}
       </fieldset>
 
-      {hasError ? (
+      {error ? (
         <p role="alert" className="mt-4 font-semibold text-miss">
-          {player.error}
+          {error}
         </p>
       ) : null}
 

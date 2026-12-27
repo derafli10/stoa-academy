@@ -2,22 +2,17 @@
 
 import { textButton } from "@/components/styles";
 import type { Block } from "@/learning/lesson";
-import type { Progress } from "@/learning/progress";
 import { id } from "@/messages/id";
+import type { PlayerControls } from "./controls";
 import { Listening } from "./listening";
 import { QuizQuestion } from "./quiz-question";
 import { WritingTask } from "./writing-task";
 
 const { player } = id;
 
-type Props = Readonly<{
-  block: Block;
-  sessionKey: string;
-  progress: Progress;
-  update: (change: (progress: Progress) => Progress) => void;
-}>;
+type Props = Readonly<{ block: Block; controls: PlayerControls }>;
 
-export function BlockContent({ block, sessionKey, progress, update }: Props) {
+export function BlockContent({ block, controls }: Props) {
   switch (block.type) {
     case "text":
       return (
@@ -49,7 +44,7 @@ export function BlockContent({ block, sessionKey, progress, update }: Props) {
     case "tip":
       return (
         <>
-          <p className="mt-4 text-lg leading-relaxed">{block.explanation}</p>
+          <p className="mt-4 text-lg leading-relaxed">{block.text}</p>
           <dl className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg bg-miss-soft p-4">
               <dt className="font-semibold text-miss">{player.wrongExample}</dt>
@@ -83,9 +78,8 @@ export function BlockContent({ block, sessionKey, progress, update }: Props) {
       return (
         <WritingTask
           block={block}
-          draftKey={`${sessionKey}/${block.key}`}
-          progress={progress}
-          update={update}
+          text={controls.draft(block.key)}
+          onChange={(text) => controls.saveDraft(block.key, text)}
         />
       );
     case "quiz":
@@ -100,9 +94,8 @@ export function BlockContent({ block, sessionKey, progress, update }: Props) {
           ) : null}
           <QuizQuestion
             question={block.question}
-            sessionKey={sessionKey}
-            answer={progress.sessions[sessionKey]?.answers[block.question.itemKey]}
-            update={update}
+            answer={controls.saved?.answers[block.question.itemKey]}
+            onAnswer={controls.answer}
           />
         </>
       );

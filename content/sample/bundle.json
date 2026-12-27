@@ -1,0 +1,1353 @@
+{
+  "outcomes": [
+    {
+      "outcomeKey": "LO-P1-LIS-01",
+      "version": 1,
+      "phase": 1,
+      "domain": "LIS",
+      "description": "Menangkap informasi eksplisit seperti nama, angka, waktu, tempat dan kebutuhan praktis dari ujaran pendek yang jelas dan familiar."
+    },
+    {
+      "outcomeKey": "LO-P1-REA-01",
+      "version": 1,
+      "phase": 1,
+      "domain": "REA",
+      "description": "Mengidentifikasi topik dan mengambil detail eksplisit dari notice, pesan, deskripsi dan teks pendek yang familiar."
+    },
+    {
+      "outcomeKey": "LO-P1-WRI-01",
+      "version": 1,
+      "phase": 1,
+      "domain": "WRI",
+      "description": "Menulis kalimat akurat dan paragraf pendek yang saling terhubung tentang rutinitas, tempat, orang, pilihan atau pengalaman familiar."
+    },
+    {
+      "outcomeKey": "LO-P1-GRA-01",
+      "version": 1,
+      "phase": 1,
+      "domain": "GRA",
+      "description": "Menggunakan struktur dasar seperti be/have, present simple/continuous, there is/are, pronouns, articles dan quantifiers pada konteks familiar."
+    },
+    {
+      "outcomeKey": "LO-P1-VOC-01",
+      "version": 1,
+      "phase": 1,
+      "domain": "VOC",
+      "description": "Menggunakan kosakata topikal keseharian tentang daily life, home, leisure, travel, food, town, work, health, language dan technology."
+    }
+  ],
+  "units": [
+    {
+      "unitCode": "P1-U099",
+      "version": 1,
+      "phase": 1,
+      "title": "A robot's day",
+      "summary": "Ikuti hari Bipo, robot kecil yang rajin, sambil mencoba cara belajar di Stoa."
+    }
+  ],
+  "paths": [
+    {
+      "pathKey": "sample",
+      "version": 1,
+      "route": "academic",
+      "title": "Materi contoh",
+      "units": [
+        {
+          "unitCode": "P1-U099",
+          "order": 1,
+          "prerequisite": null
+        }
+      ]
+    }
+  ],
+  "errorPatterns": [
+    {
+      "conceptKey": "grammar.tense.present_simple.affirmative",
+      "errorCode": "verb_form_missing_s",
+      "version": 1,
+      "domain": "grammar",
+      "label": "Lupa -s setelah he, she, atau it"
+    },
+    {
+      "conceptKey": "grammar.tense.present_simple.affirmative",
+      "errorCode": "be_with_base_verb",
+      "version": 1,
+      "domain": "grammar",
+      "label": "Mencampur am, is, atau are dengan kata kerja dasar"
+    },
+    {
+      "conceptKey": "grammar.tense.present_simple.negative",
+      "errorCode": "do_does_agreement",
+      "version": 1,
+      "domain": "grammar",
+      "label": "Tertukar antara do dan does"
+    },
+    {
+      "conceptKey": "grammar.tense.present_simple.negative",
+      "errorCode": "auxiliary_missing",
+      "version": 1,
+      "domain": "grammar",
+      "label": "Lupa memakai do atau does"
+    }
+  ],
+  "rubrics": [
+    {
+      "rubricKey": "P1-WRI-SAMPLE",
+      "version": 1,
+      "criteria": [
+        {
+          "code": "sample",
+          "label": "Contoh, tidak dipakai menilai"
+        }
+      ]
+    }
+  ],
+  "stimuli": [
+    {
+      "stimulusKey": "SAMPLE-ROBOT-NOTICE",
+      "version": 1,
+      "kind": "text",
+      "body": {
+        "text": "ROBOT CLASS. Every Saturday at nine in the blue garage. Please bring a spare battery. The class is free for small robots."
+      },
+      "assetPath": null,
+      "isScorable": true,
+      "transcript": null
+    }
+  ],
+  "items": [
+    {
+      "itemKey": "STOA-P1-U099-S01-QST-001",
+      "version": 1,
+      "kind": "session",
+      "outcomeKey": "LO-P1-VOC-01",
+      "domain": "VOC",
+      "sourceSkill": "reading",
+      "pattern": null,
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "Bipo has 100% power now. He can ___ his cable.",
+        "options": [
+          {
+            "code": "a",
+            "text": "unplug"
+          },
+          {
+            "code": "b",
+            "text": "charge"
+          },
+          {
+            "code": "c",
+            "text": "oil"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "STOA-P1-U099-S01-QST-001-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "a"
+        ],
+        "rationale": "Baterainya sudah penuh, jadi Bipo mencabut kabelnya. “Unplug” berarti mencabut kabel."
+      },
+      "errors": []
+    },
+    {
+      "itemKey": "STOA-P1-U099-S01-QST-002",
+      "version": 1,
+      "kind": "session",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": null,
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "Bipo ___ his battery every night.",
+        "options": [
+          {
+            "code": "a",
+            "text": "charge"
+          },
+          {
+            "code": "b",
+            "text": "charges"
+          },
+          {
+            "code": "c",
+            "text": "is charge"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "STOA-P1-U099-S01-QST-002-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Bipo sama dengan “he”, jadi kata kerjanya memakai -s: charges."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        },
+        {
+          "response": "c",
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "be_with_base_verb"
+        }
+      ]
+    },
+    {
+      "itemKey": "STOA-P1-U099-S02-QST-001",
+      "version": 1,
+      "kind": "session",
+      "outcomeKey": "LO-P1-REA-01",
+      "domain": "REA",
+      "sourceSkill": "reading",
+      "pattern": null,
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "Where is the robot class?",
+        "options": [
+          {
+            "code": "a",
+            "text": "In the blue garage"
+          },
+          {
+            "code": "b",
+            "text": "In the kitchen"
+          },
+          {
+            "code": "c",
+            "text": "On the roof"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "STOA-P1-U099-S02-QST-001-FEEDBACK",
+      "stimulus": {
+        "stimulusKey": "SAMPLE-ROBOT-NOTICE",
+        "version": 1
+      },
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "a"
+        ],
+        "rationale": "Pengumuman menulis “in the blue garage”."
+      },
+      "errors": []
+    },
+    {
+      "itemKey": "STOA-P1-U099-S02-QST-002",
+      "version": 1,
+      "kind": "session",
+      "outcomeKey": "LO-P1-REA-01",
+      "domain": "REA",
+      "sourceSkill": "reading",
+      "pattern": null,
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "What must every robot bring?",
+        "options": [
+          {
+            "code": "a",
+            "text": "A hat"
+          },
+          {
+            "code": "b",
+            "text": "A spare battery"
+          },
+          {
+            "code": "c",
+            "text": "A ball"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "STOA-P1-U099-S02-QST-002-FEEDBACK",
+      "stimulus": {
+        "stimulusKey": "SAMPLE-ROBOT-NOTICE",
+        "version": 1
+      },
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Lihat kalimat “Please bring a spare battery”."
+      },
+      "errors": []
+    },
+    {
+      "itemKey": "STOA-P1-U099-S03-QST-001",
+      "version": 1,
+      "kind": "session",
+      "outcomeKey": "LO-P1-LIS-01",
+      "domain": "LIS",
+      "sourceSkill": "listening",
+      "pattern": null,
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "What time does the robot race start?",
+        "options": [
+          {
+            "code": "a",
+            "text": "At two"
+          },
+          {
+            "code": "b",
+            "text": "At four"
+          },
+          {
+            "code": "c",
+            "text": "At ten"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "STOA-P1-U099-S03-QST-001-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Pembicara berkata “The race starts at four”."
+      },
+      "errors": []
+    },
+    {
+      "itemKey": "STOA-P1-U099-S03-QST-002",
+      "version": 1,
+      "kind": "session",
+      "outcomeKey": "LO-P1-LIS-01",
+      "domain": "LIS",
+      "sourceSkill": "listening",
+      "pattern": null,
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "Where do the robots meet?",
+        "options": [
+          {
+            "code": "a",
+            "text": "Next to the lake"
+          },
+          {
+            "code": "b",
+            "text": "Behind the school"
+          },
+          {
+            "code": "c",
+            "text": "At the station"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "STOA-P1-U099-S03-QST-002-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "a"
+        ],
+        "rationale": "Pembicara berkata “Meet next to the lake”."
+      },
+      "errors": []
+    },
+    {
+      "itemKey": "STOA-P1-U099-S04-QST-001",
+      "version": 1,
+      "kind": "session",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": null,
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "Bipo ___ like rain.",
+        "options": [
+          {
+            "code": "a",
+            "text": "do not"
+          },
+          {
+            "code": "b",
+            "text": "does not"
+          },
+          {
+            "code": "c",
+            "text": "not"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "STOA-P1-U099-S04-QST-001-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Untuk he, she, dan it, kalimat negatif memakai “does not”."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.negative",
+          "errorCode": "do_does_agreement"
+        },
+        {
+          "response": "c",
+          "conceptKey": "grammar.tense.present_simple.negative",
+          "errorCode": "auxiliary_missing"
+        }
+      ]
+    },
+    {
+      "itemKey": "STOA-P1-U099-S04-QST-002",
+      "version": 1,
+      "kind": "session",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": null,
+      "responseType": "text",
+      "prompt": {
+        "instruction": "Write the correct form of the verb: dance.",
+        "instructionTranslation": "Tulis bentuk yang benar dari kata kerja: dance.",
+        "stem": "Every morning, Bipo ___ in the kitchen."
+      },
+      "maxPoints": 1,
+      "feedbackKey": "STOA-P1-U099-S04-QST-002-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "dances"
+        ],
+        "rationale": "Bipo sama dengan “he”, jadi dance menjadi dances."
+      },
+      "errors": [
+        {
+          "response": "dance",
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        },
+        {
+          "response": "is dance",
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "be_with_base_verb"
+        }
+      ]
+    },
+    {
+      "itemKey": "STOA-P1-U099-S05-WRT-001",
+      "version": 1,
+      "kind": "session",
+      "outcomeKey": "LO-P1-WRI-01",
+      "domain": "WRI",
+      "sourceSkill": "writing",
+      "pattern": null,
+      "responseType": "writing",
+      "prompt": {
+        "stem": "Write about Bipo's day. Use words like first, then, and after that.",
+        "minWords": 20,
+        "maxWords": 40
+      },
+      "maxPoints": 0,
+      "feedbackKey": "STOA-P1-U099-S05-WRT-001-FEEDBACK",
+      "stimulus": null,
+      "rubric": {
+        "rubricKey": "P1-WRI-SAMPLE",
+        "version": 1
+      },
+      "key": null,
+      "errors": []
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-001",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.affirmative",
+        "errorCode": "verb_form_missing_s"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "Bipo ___ the kitchen floor.",
+        "options": [
+          {
+            "code": "a",
+            "text": "clean"
+          },
+          {
+            "code": "b",
+            "text": "cleans"
+          },
+          {
+            "code": "c",
+            "text": "cleaning"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-001-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Bipo sama dengan “he”: cleans."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-002",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.affirmative",
+        "errorCode": "verb_form_missing_s"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "The small robot ___ hello.",
+        "options": [
+          {
+            "code": "a",
+            "text": "say"
+          },
+          {
+            "code": "b",
+            "text": "says"
+          },
+          {
+            "code": "c",
+            "text": "saying"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-002-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "The small robot sama dengan “it”: says."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-003",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.affirmative",
+        "errorCode": "verb_form_missing_s"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "She ___ a red battery.",
+        "options": [
+          {
+            "code": "a",
+            "text": "need"
+          },
+          {
+            "code": "b",
+            "text": "needs"
+          },
+          {
+            "code": "c",
+            "text": "needing"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-003-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "She memakai -s: needs."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-004",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.affirmative",
+        "errorCode": "be_with_base_verb"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "Bipo ___ in a box.",
+        "options": [
+          {
+            "code": "a",
+            "text": "is sleep"
+          },
+          {
+            "code": "b",
+            "text": "sleeps"
+          },
+          {
+            "code": "c",
+            "text": "sleeping"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-004-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Untuk kebiasaan, pakai sleeps tanpa is."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "be_with_base_verb"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-005",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.affirmative",
+        "errorCode": "be_with_base_verb"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "The robot ___ fast.",
+        "options": [
+          {
+            "code": "a",
+            "text": "is move"
+          },
+          {
+            "code": "b",
+            "text": "moves"
+          },
+          {
+            "code": "c",
+            "text": "moving"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-005-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Untuk kebiasaan, pakai moves tanpa is."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "be_with_base_verb"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-006",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.affirmative",
+        "errorCode": "be_with_base_verb"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "He ___ the door at six.",
+        "options": [
+          {
+            "code": "a",
+            "text": "is open"
+          },
+          {
+            "code": "b",
+            "text": "opens"
+          },
+          {
+            "code": "c",
+            "text": "opening"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-006-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Untuk kebiasaan, pakai opens tanpa is."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "be_with_base_verb"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-007",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.negative",
+        "errorCode": "do_does_agreement"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "Bipo ___ eat bread.",
+        "options": [
+          {
+            "code": "a",
+            "text": "do not"
+          },
+          {
+            "code": "b",
+            "text": "does not"
+          },
+          {
+            "code": "c",
+            "text": "is not"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-007-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Untuk he, pakai does not."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.negative",
+          "errorCode": "do_does_agreement"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-008",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.negative",
+        "errorCode": "do_does_agreement"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "She ___ play the drum.",
+        "options": [
+          {
+            "code": "a",
+            "text": "do not"
+          },
+          {
+            "code": "b",
+            "text": "does not"
+          },
+          {
+            "code": "c",
+            "text": "is not"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-008-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Untuk she, pakai does not."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.negative",
+          "errorCode": "do_does_agreement"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-009",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.negative",
+        "errorCode": "do_does_agreement"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "The robot ___ swim.",
+        "options": [
+          {
+            "code": "a",
+            "text": "do not"
+          },
+          {
+            "code": "b",
+            "text": "does not"
+          },
+          {
+            "code": "c",
+            "text": "is not"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-009-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Untuk it, pakai does not."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.negative",
+          "errorCode": "do_does_agreement"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-010",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.negative",
+        "errorCode": "auxiliary_missing"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "He ___ sing at night.",
+        "options": [
+          {
+            "code": "a",
+            "text": "not"
+          },
+          {
+            "code": "b",
+            "text": "does not"
+          },
+          {
+            "code": "c",
+            "text": "no"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-010-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Kalimat negatif memerlukan does not."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.negative",
+          "errorCode": "auxiliary_missing"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-011",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.negative",
+        "errorCode": "auxiliary_missing"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "Bipo ___ drink tea.",
+        "options": [
+          {
+            "code": "a",
+            "text": "not"
+          },
+          {
+            "code": "b",
+            "text": "does not"
+          },
+          {
+            "code": "c",
+            "text": "no"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-011-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Kalimat negatif memerlukan does not."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.negative",
+          "errorCode": "auxiliary_missing"
+        }
+      ]
+    },
+    {
+      "itemKey": "REV-P1-U099-GRA-012",
+      "version": 1,
+      "kind": "review",
+      "outcomeKey": "LO-P1-GRA-01",
+      "domain": "GRA",
+      "sourceSkill": "grammar",
+      "pattern": {
+        "conceptKey": "grammar.tense.present_simple.negative",
+        "errorCode": "auxiliary_missing"
+      },
+      "responseType": "choice",
+      "prompt": {
+        "instruction": "Choose the best answer.",
+        "instructionTranslation": "Pilih jawaban yang paling tepat.",
+        "stem": "It ___ make a noise.",
+        "options": [
+          {
+            "code": "a",
+            "text": "not"
+          },
+          {
+            "code": "b",
+            "text": "does not"
+          },
+          {
+            "code": "c",
+            "text": "no"
+          }
+        ]
+      },
+      "maxPoints": 1,
+      "feedbackKey": "REV-P1-U099-GRA-012-FEEDBACK",
+      "stimulus": null,
+      "rubric": null,
+      "key": {
+        "answerKeyVersion": 1,
+        "acceptedAnswers": [
+          "b"
+        ],
+        "rationale": "Kalimat negatif memerlukan does not."
+      },
+      "errors": [
+        {
+          "response": "a",
+          "conceptKey": "grammar.tense.present_simple.negative",
+          "errorCode": "auxiliary_missing"
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "sessionKey": "STOA-P1-U099-S01",
+      "version": 1,
+      "payload": {
+        "title": "Meet Bipo",
+        "focus": "Kosakata kegiatan harian",
+        "minutes": 5,
+        "objective": "Kamu bisa memakai beberapa kata kerja untuk menceritakan kegiatan Bipo.",
+        "blocks": [
+          {
+            "key": "intro",
+            "type": "text",
+            "title": "Hello, Bipo!",
+            "paragraphs": [
+              "This is Bipo. He is a small robot. He lives in a kitchen.",
+              "At night, Bipo charges his battery. In the morning, he unplugs his cable and says hello."
+            ],
+            "translation": "Ini Bipo. Dia robot kecil yang tinggal di dapur. Pada malam hari dia mengisi baterai. Pada pagi hari dia mencabut kabelnya dan menyapa."
+          },
+          {
+            "key": "words",
+            "type": "vocabulary",
+            "title": "Kata baru",
+            "words": [
+              {
+                "term": "charge",
+                "meaning": "mengisi daya"
+              },
+              {
+                "term": "unplug",
+                "meaning": "mencabut kabel"
+              },
+              {
+                "term": "oil",
+                "meaning": "memberi minyak"
+              },
+              {
+                "term": "spare battery",
+                "meaning": "baterai cadangan"
+              }
+            ]
+          },
+          {
+            "key": "STOA-P1-U099-S01-QST-001",
+            "title": "Latihan",
+            "type": "quiz",
+            "itemKey": "STOA-P1-U099-S01-QST-001"
+          },
+          {
+            "key": "tip",
+            "type": "tip",
+            "title": "Tambahkan -s",
+            "text": "Dalam bahasa Indonesia, kata kerja tidak berubah. Dalam bahasa Inggris, kata kerja untuk he, she, dan it memakai -s.",
+            "wrong": "Bipo live in a kitchen.",
+            "right": "Bipo lives in a kitchen."
+          },
+          {
+            "key": "STOA-P1-U099-S01-QST-002",
+            "title": "Latihan",
+            "type": "quiz",
+            "itemKey": "STOA-P1-U099-S01-QST-002"
+          }
+        ]
+      },
+      "items": [
+        {
+          "itemKey": "STOA-P1-U099-S01-QST-001",
+          "version": 1,
+          "blockKey": "STOA-P1-U099-S01-QST-001",
+          "isRequired": true
+        },
+        {
+          "itemKey": "STOA-P1-U099-S01-QST-002",
+          "version": 1,
+          "blockKey": "STOA-P1-U099-S01-QST-002",
+          "isRequired": true
+        }
+      ]
+    },
+    {
+      "sessionKey": "STOA-P1-U099-S02",
+      "version": 1,
+      "payload": {
+        "title": "Read a robot notice",
+        "focus": "Membaca pengumuman pendek",
+        "minutes": 4,
+        "objective": "Kamu bisa menemukan tempat dan benda dalam pengumuman pendek.",
+        "blocks": [
+          {
+            "key": "strategy",
+            "type": "text",
+            "title": "Cari kata kuncinya",
+            "paragraphs": [
+              "Read the question first. Then look for the same idea in the notice."
+            ],
+            "translation": "Baca pertanyaannya dulu, lalu cari informasi itu di pengumuman."
+          },
+          {
+            "key": "STOA-P1-U099-S02-QST-001",
+            "title": "Latihan",
+            "type": "quiz",
+            "itemKey": "STOA-P1-U099-S02-QST-001"
+          },
+          {
+            "key": "STOA-P1-U099-S02-QST-002",
+            "title": "Latihan",
+            "type": "quiz",
+            "itemKey": "STOA-P1-U099-S02-QST-002"
+          }
+        ]
+      },
+      "items": [
+        {
+          "itemKey": "STOA-P1-U099-S02-QST-001",
+          "version": 1,
+          "blockKey": "STOA-P1-U099-S02-QST-001",
+          "isRequired": true
+        },
+        {
+          "itemKey": "STOA-P1-U099-S02-QST-002",
+          "version": 1,
+          "blockKey": "STOA-P1-U099-S02-QST-002",
+          "isRequired": true
+        }
+      ]
+    },
+    {
+      "sessionKey": "STOA-P1-U099-S03",
+      "version": 1,
+      "payload": {
+        "title": "Listen: the robot race",
+        "focus": "Menyimak waktu dan tempat",
+        "minutes": 4,
+        "objective": "Kamu bisa menangkap waktu dan tempat dari pengumuman singkat.",
+        "blocks": [
+          {
+            "key": "audio",
+            "type": "listening",
+            "title": "Dengarkan pengumuman",
+            "intro": "Putar suaranya, lalu dengarkan jam dan tempatnya. Kamu boleh memutarnya lagi.",
+            "script": "Hello, robots! The race is today. Meet next to the lake at two. The race starts at four. Please charge your battery first."
+          },
+          {
+            "key": "STOA-P1-U099-S03-QST-001",
+            "title": "Latihan",
+            "type": "quiz",
+            "itemKey": "STOA-P1-U099-S03-QST-001"
+          },
+          {
+            "key": "STOA-P1-U099-S03-QST-002",
+            "title": "Latihan",
+            "type": "quiz",
+            "itemKey": "STOA-P1-U099-S03-QST-002"
+          }
+        ]
+      },
+      "items": [
+        {
+          "itemKey": "STOA-P1-U099-S03-QST-001",
+          "version": 1,
+          "blockKey": "STOA-P1-U099-S03-QST-001",
+          "isRequired": true
+        },
+        {
+          "itemKey": "STOA-P1-U099-S03-QST-002",
+          "version": 1,
+          "blockKey": "STOA-P1-U099-S03-QST-002",
+          "isRequired": true
+        }
+      ]
+    },
+    {
+      "sessionKey": "STOA-P1-U099-S04",
+      "version": 1,
+      "payload": {
+        "title": "Talk about a robot",
+        "focus": "Grammar dan berbicara",
+        "minutes": 6,
+        "objective": "Kamu bisa menceritakan kebiasaan seseorang dengan kalimat sederhana.",
+        "blocks": [
+          {
+            "key": "STOA-P1-U099-S04-QST-001",
+            "title": "Latihan",
+            "type": "quiz",
+            "itemKey": "STOA-P1-U099-S04-QST-001"
+          },
+          {
+            "key": "STOA-P1-U099-S04-QST-002",
+            "title": "Latihan",
+            "type": "quiz",
+            "itemKey": "STOA-P1-U099-S04-QST-002"
+          },
+          {
+            "key": "speak",
+            "type": "speaking",
+            "title": "Coba ucapkan",
+            "prompt": "Tell a friend about Bipo. Say three things he does every day.",
+            "translation": "Ceritakan Bipo kepada temanmu. Sebutkan tiga hal yang dia lakukan setiap hari.",
+            "checklist": [
+              "Aku menyebut tiga kegiatan",
+              "Kata kerjaku memakai -s untuk Bipo",
+              "Aku berbicara cukup jelas untuk didengar"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "itemKey": "STOA-P1-U099-S04-QST-001",
+          "version": 1,
+          "blockKey": "STOA-P1-U099-S04-QST-001",
+          "isRequired": true
+        },
+        {
+          "itemKey": "STOA-P1-U099-S04-QST-002",
+          "version": 1,
+          "blockKey": "STOA-P1-U099-S04-QST-002",
+          "isRequired": true
+        }
+      ]
+    },
+    {
+      "sessionKey": "STOA-P1-U099-S05",
+      "version": 1,
+      "payload": {
+        "title": "Write for a robot",
+        "focus": "Menulis paragraf pendek",
+        "minutes": 8,
+        "objective": "Kamu bisa menulis beberapa kalimat tentang kegiatan robot.",
+        "blocks": [
+          {
+            "key": "write",
+            "title": "Tulis harinya Bipo",
+            "type": "writing",
+            "itemKey": "STOA-P1-U099-S05-WRT-001",
+            "translation": "Tulis tentang hari Bipo. Pakai kata seperti first, then, dan after that.",
+            "checklist": [
+              "Ada minimal tiga kegiatan",
+              "Urutannya mudah diikuti",
+              "Kata kerja untuk Bipo memakai -s",
+              "Setiap kalimat diakhiri titik"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "itemKey": "STOA-P1-U099-S05-WRT-001",
+          "version": 1,
+          "blockKey": "write",
+          "isRequired": true
+        }
+      ]
+    }
+  ]
+}

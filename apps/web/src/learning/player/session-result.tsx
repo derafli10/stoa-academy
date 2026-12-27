@@ -4,25 +4,34 @@ import Link from "next/link";
 import type { Ref } from "react";
 import { primaryButton, secondaryButton, textButton } from "@/components/styles";
 import { questionKeys, type Session } from "@/learning/lesson";
-import { scoreOf, type Progress } from "@/learning/progress";
+import { scoreOf, type SavedSession } from "@/learning/progress";
 import { id } from "@/messages/id";
 
 const { learn, player } = id;
 
 type Props = Readonly<{
   session: Session;
-  progress: Progress;
+  saved: SavedSession;
   hasNext: boolean;
+  unitHref: string;
   headingRef: Ref<HTMLHeadingElement>;
+  isOpening: boolean;
   onRepeat: () => void;
 }>;
 
-export function SessionResult({ session, progress, hasNext, headingRef, onRepeat }: Props) {
-  const saved = progress.sessions[session.sessionKey];
-  const { correct, total } = scoreOf(progress, session.sessionKey, questionKeys(session));
+export function SessionResult({
+  session,
+  saved,
+  hasNext,
+  unitHref,
+  headingRef,
+  isOpening,
+  onRepeat,
+}: Props) {
+  const { correct, total } = scoreOf(saved.answers, questionKeys(session));
   const wrong = session.blocks.flatMap((block) => {
     if (block.type !== "quiz") return [];
-    const answer = saved?.answers[block.question.itemKey];
+    const answer = saved.answers[block.question.itemKey];
     return answer && !answer.isCorrect ? [{ question: block.question, answer }] : [];
   });
 
@@ -66,7 +75,7 @@ export function SessionResult({ session, progress, hasNext, headingRef, onRepeat
         </section>
       ) : null}
 
-      {saved?.reflection ? (
+      {saved.reflection ? (
         <section aria-labelledby="note" className="mt-8">
           <h2 id="note" className="text-xl font-bold">
             {player.yourReflection}
@@ -77,14 +86,19 @@ export function SessionResult({ session, progress, hasNext, headingRef, onRepeat
 
       <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-line pt-6">
         {hasNext ? (
-          <Link href={`/belajar/contoh/${session.number + 1}`} className={primaryButton}>
+          <Link href={`${unitHref}/${session.number + 1}`} className={primaryButton}>
             {player.nextSession}
           </Link>
         ) : null}
-        <button type="button" className={secondaryButton} onClick={onRepeat}>
+        <button
+          type="button"
+          disabled={isOpening}
+          className={secondaryButton}
+          onClick={onRepeat}
+        >
           {learn.repeat}
         </button>
-        <Link href="/belajar/contoh" className={textButton}>
+        <Link href={unitHref} className={textButton}>
           {player.backToUnit}
         </Link>
       </div>

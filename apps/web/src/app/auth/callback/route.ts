@@ -22,5 +22,5 @@ export async function GET(request: NextRequest) {
     console.error("Login failed", { code: error.code });
     return go("/masuk?info=failed");
   }
-  return go("/akun");
+  return go("/belajar");
 }

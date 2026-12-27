@@ -43,7 +43,7 @@ export async function finishOnboarding(
     console.error("Onboarding failed", { code: error.code });
     return "save";
   }
-  redirect("/akun");
+  redirect("/belajar");
 }
 
 export async function signOut() {

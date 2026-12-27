@@ -1,24 +1,27 @@
 "use client";
 
-import { useState, type Ref } from "react";
+import { useState, useTransition, type Ref } from "react";
 import { field, primaryButton, textButton } from "@/components/styles";
 import { questionKeys, type Session } from "@/learning/lesson";
-import { missingAnswers, type Progress } from "@/learning/progress";
+import { missingAnswers, type SavedSession } from "@/learning/progress";
+import { errorText } from "@/learning/refusals";
 import { id } from "@/messages/id";
 
 const { player } = id;
 
 type Props = Readonly<{
   session: Session;
-  progress: Progress;
+  answers: SavedSession["answers"];
   headingRef: Ref<HTMLHeadingElement>;
   onOpenStep: (step: number) => void;
-  onFinish: (reflection: string) => void;
+  onFinish: (reflection: string) => Promise<void>;
 }>;
 
-export function FinishStep({ session, progress, headingRef, onOpenStep, onFinish }: Props) {
+export function FinishStep({ session, answers, headingRef, onOpenStep, onFinish }: Props) {
   const [reflection, setReflection] = useState("");
-  const missing = missingAnswers(progress, session.sessionKey, questionKeys(session));
+  const [error, setError] = useState<string | null>(null);
+  const [isSaving, startSaving] = useTransition();
+  const missing = missingAnswers(answers, questionKeys(session));
 
   return (
     <>
@@ -45,7 +48,15 @@ export function FinishStep({ session, progress, headingRef, onOpenStep, onFinish
           className="mt-4"
           onSubmit={(event) => {
             event.preventDefault();
-            onFinish(reflection);
+            if (isSaving) return;
+            setError(null);
+            startSaving(async () => {
+              try {
+                await onFinish(reflection);
+              } catch (cause) {
+                setError(errorText(cause, player.finishError));
+              }
+            });
           }}
         >
           <label className="block">
@@ -62,8 +73,13 @@ export function FinishStep({ session, progress, headingRef, onOpenStep, onFinish
           <p id="reflection-length" className="text-muted">
             {player.characters(reflection.length)}
           </p>
-          <button type="submit" className={`${primaryButton} mt-6`}>
-            {player.finish}
+          {error ? (
+            <p role="alert" className="mt-4 font-semibold text-miss">
+              {error}
+            </p>
+          ) : null}
+          <button type="submit" disabled={isSaving} className={`${primaryButton} mt-6`}>
+            {isSaving ? player.finishing : player.finish}
           </button>
         </form>
       )}

@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   answerQuestion,
   completeSession,
-  deleteDraft,
   emptyProgress,
   goToStep,
   missingAnswers,
-  nextSessionKey,
   openSession,
   parseProgress,
   saveDraft,
@@ -17,7 +15,6 @@ import {
 
 const now = new Date("2026-03-01T10:00:00.000Z");
 const first = "STOA-P1-U099-S01";
-const second = "STOA-P1-U099-S02";
 const question = "STOA-P1-U099-S01-QST-001";
 
 const right: AnswerResult = {
@@ -61,7 +58,7 @@ describe("a session", () => {
   });
 
   it("cannot finish while a required question is unanswered", () => {
-    expect(missingAnswers(started, first, [question])).toEqual([question]);
+    expect(missingAnswers({}, [question])).toEqual([question]);
     expect(() => completeSession(started, first, [question], "")).toThrow(
       "required questions are missing",
     );
@@ -69,7 +66,7 @@ describe("a session", () => {
 
   it("can finish after a wrong answer, because practice is not mastery", () => {
     const answered = answerQuestion(started, first, question, "a", wrong, now);
-    expect(missingAnswers(answered, first, [question])).toEqual([]);
+    expect(missingAnswers(answered.sessions[first]?.answers ?? {}, [question])).toEqual([]);
     const done = completeSession(answered, first, [question], "  Note  ");
     expect(done.sessions[first]).toMatchObject({ status: "completed", reflection: "Note" });
   });
@@ -97,7 +94,7 @@ describe("answers", () => {
       rationale: "Because.",
       tries: 2,
     });
-    expect(scoreOf(twice, first, [question, "other"])).toEqual({ correct: 1, total: 2 });
+    expect(scoreOf(twice.sessions[first]?.answers ?? {}, [question, "other"])).toEqual({ correct: 1, total: 2 });
   });
 
   it("schedule a mistake for the next day and keep it after a correct retry", () => {
@@ -127,17 +124,6 @@ describe("answers", () => {
 });
 
 describe("the learning path", () => {
-  const keys = [first, second];
-
-  it("suggests the open session, then the next one, then nothing", () => {
-    expect(nextSessionKey(emptyProgress, keys)).toBe(first);
-    const done = completeSession(started, first, [], "");
-    expect(nextSessionKey(done, keys)).toBe(second);
-    expect(nextSessionKey(openSession(done, first), keys)).toBe(first);
-    expect(nextSessionKey(completeSession(openSession(done, second), second, [], ""), keys)).toBe(
-      null,
-    );
-  });
 
   it("knows the status of each session", () => {
     expect(sessionStatus(emptyProgress, first)).toBe("not_started");
@@ -147,9 +133,10 @@ describe("the learning path", () => {
 
 describe("writing drafts", () => {
   it("are saved and can be deleted", () => {
-    const saved = saveDraft(emptyProgress, "draft", "My day");
-    expect(saved.drafts).toEqual({ draft: "My day" });
-    expect(deleteDraft(saved, "draft").drafts).toEqual({});
+    const saved = saveDraft({ other: "Keep" }, "draft", "My day");
+    expect(saved).toEqual({ other: "Keep", draft: "My day" });
+    expect(saveDraft(saved, "draft", "My night")).toEqual({ other: "Keep", draft: "My night" });
+    expect(saveDraft(saved, "draft", "")).toEqual({ other: "Keep" });
   });
 });
 

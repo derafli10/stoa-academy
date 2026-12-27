@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }: Props) {
     searchParams,
     headers(),
   ]);
-  if (account.status === "ready" || account.status === "needs_onboarding") redirect("/akun");
+  if (account.status === "ready" || account.status === "needs_onboarding") redirect("/belajar");
 
   const notice = parseLoginNotice(query.info);
   const isConfigured = account.status === "signed_out";
@@ -58,7 +58,7 @@ export default async function LoginPage({ searchParams }: Props) {
           {login.notConfigured}
         </p>
       )}
-      <Link href="/belajar" className={`${textButton} mt-6 inline-block`}>
+      <Link href="/contoh" className={`${textButton} mt-6 inline-block`}>
         {id.home.tryDemo}
       </Link>
     </>

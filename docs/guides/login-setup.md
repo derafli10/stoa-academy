@@ -30,7 +30,7 @@ Hubungkan proyek. Ganti `REF` dengan 20 huruf di alamat dashboard proyek:
 pnpm exec supabase link REF
 ```
 
-Lihat dulu apa yang akan dipasang. Seharusnya ada enam migrasi:
+Lihat dulu apa yang akan dipasang. Seharusnya ada tujuh migrasi:
 
 ```powershell
 pnpm exec supabase db push --remote --dry-run
@@ -86,9 +86,27 @@ Buka `http://localhost:3000/masuk`, lalu periksa:
 
 - [ ] Login dengan Google membuka halaman **Sebelum mulai**.
 - [ ] Tanpa centang usia, data tidak tersimpan.
-- [ ] Setelah disimpan, halaman akun menampilkan nama panggilan.
+- [ ] Setelah disimpan, halaman belajar terbuka dan halaman **Akun** menampilkan nama panggilan.
 - [ ] Setelah keluar, membuka `/akun` kembali ke halaman login.
 - [ ] Menekan batal di Google kembali ke halaman login dengan pesan yang jelas.
+
+## 7. Isi materi contoh
+
+Tanpa materi, halaman belajar hanya menampilkan bahwa materi belum tersedia. Materi contoh ini rekaan dan aman untuk proyek pengembangan.
+
+**Jangan lakukan ini di proyek pilot.** Materi yang sudah terbit tidak bisa dihapus.
+
+Salin perintah SQL-nya ke clipboard:
+
+```powershell
+'select public.publish_content($bundle$' + (Get-Content content/sample/bundle.json -Raw -Encoding utf8) + '$bundle$::jsonb);' | Set-Clipboard
+```
+
+Buka **SQL Editor** di dashboard proyek pengembangan, tempel, lalu jalankan. Setelah itu, periksa di `http://localhost:3000/belajar`:
+
+- [ ] Unit **A robot's day** muncul dengan lima sesi.
+- [ ] Jawaban tetap ada setelah halaman dimuat ulang.
+- [ ] Sesi yang belum selesai bisa dilanjutkan dari perangkat atau browser lain.
 
 ## Jika bermasalah
 
