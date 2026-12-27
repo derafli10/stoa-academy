@@ -15,7 +15,12 @@ const names = async (sql: string) =>
 /** Functions that each role may call. Extend this list on purpose, never by accident. */
 const callable = {
   anon: [] as string[],
-  authenticated: ["private", "public"].flatMap((schema) =>
+  authenticated: [
+    // Only returns answers from the caller's own run.
+    "private.run_answers",
+    "public.get_dashboard",
+    "public.get_session",
+    ...["private", "public"].flatMap((schema) =>
     [
       "complete_onboarding",
       "complete_session",
@@ -31,6 +36,7 @@ const callable = {
       "submit_review",
     ].map((name) => `${schema}.${name}`),
   ),
+  ].sort(),
   service_role: [
     "private.publish_content",
     "private.set_role",
@@ -89,7 +95,7 @@ describe("every object in public and private", () => {
           from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname in ('public', 'private')
             and has_function_privilege('${role}', p.oid, 'execute')
-          order by 1`),
+          order by 1`).then((found) => found.sort()),
       ).toEqual(callable[role]);
     },
   );

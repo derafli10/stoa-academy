@@ -118,7 +118,12 @@ export function fakeBundle() {
       {
         sessionKey: session,
         version: 1,
-        payload: { title: "Fake session", blocks: [{ key: "quiz", type: "quiz" }] } as object,
+        payload: {
+          title: "Fake session",
+          focus: "Zorp",
+          minutes: 20,
+          blocks: [{ key: "quiz", type: "quiz" }],
+        } as object,
         items: ["QST-001", "QST-002", "WRT-001"].map((suffix) => ({
           itemKey: `${session}-${suffix}`,
           version: 1,
@@ -172,7 +177,7 @@ export function fakeUnit(): FakeBundle {
       ...[2, 3, 4, 5].map((n) => ({
         sessionKey: `STOA-P1-U001-S0${n}`,
         version: 1,
-        payload: { title: `Fake session ${n}`, blocks: [] },
+        payload: { title: `Fake session ${n}`, focus: "Zorp", minutes: 20, blocks: [] },
         items: [],
       })),
     ],

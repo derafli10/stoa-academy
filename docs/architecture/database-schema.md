@@ -172,10 +172,12 @@ Granted to `authenticated` only.
 | Function | Behaviour |
 |---|---|
 | `complete_onboarding(display_name, ui_language, timezone, age_confirmed)` | Creates the profile; refuses if age is not confirmed |
+| `get_dashboard()` | Returns the published units and sessions with the learner's status, and the number of mistakes waiting for review |
+| `get_session(unit_code, session_no)` | Returns one lesson with its questions but no keys, plus the learner's latest run; answered questions include their explanation. An open run keeps its own version |
 | `set_consent(purpose, granted, policy_version)` | Records or withdraws consent; withdrawing `calibration` deletes open samples |
 | `start_session(session_id)` | Resumes the open run or starts one on the published version |
 | `save_position(session_progress_id, block_key)` | Saves the last position |
-| `submit_activity(request_id, session_progress_id, item_version_id, response)` | Scores, stores the response, updates MIE and returns the rationale |
+| `submit_activity(request_id, session_progress_id, item_version_id, response)` | Scores, stores the response, updates MIE and returns the rationale and whether the mistake was saved for review |
 | `complete_session(request_id, session_progress_id, reflection_note)` | Completes the run when its required questions are answered; writing does not block it, because the text may stay on the device |
 | `start_attempt(form_id)` | Checks availability, creates or resumes the attempt and returns its questions without keys |
 | `save_answer(attempt_id, item_version_id, response)` | Saves an answer without revealing whether it is correct |
@@ -186,6 +188,8 @@ Granted to `authenticated` only.
 | `submit_writing(request_id, session_progress_id, item_version_id, body)` | Requires consent; stores the text with an expiry date |
 | `delete_writing(submission_id)` | Deletes the text, feedback and any calibration copy at once |
 | `export_my_data()` | Returns the learner's records; writing is included only on explicit request |
+
+**Session payload.** `get_session` returns the published payload as it is. `sessionPayloadSchema` in `apps/web/src/learning/lesson-data.ts` defines its form: title, focus, minutes, objective and blocks. Quiz and writing blocks name an item key, so question texts live only in item versions. `content/sample/bundle.json` is a complete invented example.
 
 ### Called by the server or scripts
 Granted to `service_role` only.
