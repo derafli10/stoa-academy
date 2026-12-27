@@ -8,8 +8,8 @@ function setting(name: string) {
 }
 
 export const databaseUrl = setting("TEST_DATABASE_URL");
-const apiUrl = setting("TEST_API_URL");
-const publishableKey = setting("TEST_PUBLISHABLE_KEY");
+export const apiUrl = setting("TEST_API_URL");
+export const publishableKey = setting("TEST_PUBLISHABLE_KEY");
 const secretKey = setting("TEST_SECRET_KEY");
 assertLocal(apiUrl);
 
@@ -49,8 +49,8 @@ export type Client = ReturnType<typeof client>;
 export const anonymous = client({ apikey: publishableKey });
 export const server = client({ apikey: secretKey });
 
-/** Creates a throwaway account in the local stack and signs in. */
-export async function signUpLearner() {
+/** Creates a throwaway account that has not finished onboarding. */
+export async function createAccount() {
   const email = `learner-${randomUUID()}@example.test`;
   const password = randomUUID();
   const created = await request(
@@ -58,16 +58,21 @@ export async function signUpLearner() {
     { apikey: secretKey },
     { email, password, email_confirm: true, user_metadata: { role: "admin" } },
   );
+  const { id } = created.body as { id?: string };
+  if (!id) throw new Error(`Could not create a test account: ${created.status}`);
+  return { id, email, password };
+}
+
+/** Creates a learner who is signed in and ready to learn. */
+export async function signUpLearner() {
+  const { id, email, password } = await createAccount();
   const signedIn = await request(
     "/auth/v1/token?grant_type=password",
     { apikey: publishableKey },
     { email, password },
   );
-  const { id } = created.body as { id?: string };
   const { access_token: token } = signedIn.body as { access_token?: string };
-  if (!id || !token) {
-    throw new Error(`Could not create a test account: ${created.status}, ${signedIn.status}`);
-  }
+  if (!token) throw new Error(`Could not sign in: ${signedIn.status}`);
   const learner = client({ apikey: publishableKey, authorization: `Bearer ${token}` });
   await learner.call("complete_onboarding", {
     p_display_name: "Fake",
