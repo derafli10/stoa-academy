@@ -1,0 +1,79 @@
+import { randomUUID } from "node:crypto";
+import { assertLocal } from "../database/postgres";
+
+function setting(name: string) {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is missing. Run these tests with pnpm test:supabase.`);
+  return value;
+}
+
+export const databaseUrl = setting("TEST_DATABASE_URL");
+const apiUrl = setting("TEST_API_URL");
+const publishableKey = setting("TEST_PUBLISHABLE_KEY");
+const secretKey = setting("TEST_SECRET_KEY");
+assertLocal(apiUrl);
+
+export type ApiResponse = { status: number; body: unknown };
+
+async function request(
+  path: string,
+  headers: Record<string, string>,
+  body?: object,
+): Promise<ApiResponse> {
+  const response = await fetch(`${apiUrl}${path}`, {
+    method: body ? "POST" : "GET",
+    headers: { "content-type": "application/json", ...headers },
+    ...(body && { body: JSON.stringify(body) }),
+  });
+  const text = await response.text();
+  return { status: response.status, body: text === "" ? null : (JSON.parse(text) as unknown) };
+}
+
+function client(headers: Record<string, string>) {
+  return {
+    get: (path: string, extra: Record<string, string> = {}) =>
+      request(`/rest/v1/${path}`, { ...headers, ...extra }),
+    rpc: (name: string, body: object) => request(`/rest/v1/rpc/${name}`, headers, body),
+    /** Calls a function that must succeed and returns its result. */
+    async call<Result = Record<string, unknown>>(name: string, body: object): Promise<Result> {
+      const response = await this.rpc(name, body);
+      if (response.status >= 300) {
+        throw new Error(`${name} failed: ${response.status} ${JSON.stringify(response.body)}`);
+      }
+      return response.body as Result;
+    },
+  };
+}
+export type Client = ReturnType<typeof client>;
+
+export const anonymous = client({ apikey: publishableKey });
+export const server = client({ apikey: secretKey });
+
+/** Creates a throwaway account in the local stack and signs in. */
+export async function signUpLearner() {
+  const email = `learner-${randomUUID()}@example.test`;
+  const password = randomUUID();
+  const created = await request(
+    "/auth/v1/admin/users",
+    { apikey: secretKey },
+    { email, password, email_confirm: true, user_metadata: { role: "admin" } },
+  );
+  const signedIn = await request(
+    "/auth/v1/token?grant_type=password",
+    { apikey: publishableKey },
+    { email, password },
+  );
+  const { id } = created.body as { id?: string };
+  const { access_token: token } = signedIn.body as { access_token?: string };
+  if (!id || !token) {
+    throw new Error(`Could not create a test account: ${created.status}, ${signedIn.status}`);
+  }
+  const learner = client({ apikey: publishableKey, authorization: `Bearer ${token}` });
+  await learner.call("complete_onboarding", {
+    p_display_name: "Fake",
+    p_ui_language: "id",
+    p_timezone: "Asia/Jakarta",
+    p_age_confirmed: true,
+  });
+  return { id, learner };
+}
