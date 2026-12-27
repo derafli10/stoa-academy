@@ -26,6 +26,7 @@ If a referenced source is missing, ask for it. Do not invent requirements from a
 - Supabase Postgres + Auth + Row Level Security. Google is the only MVP login method.
 - Light monorepo with pnpm; layout in ADR-0006.
 - Hosting: Vercel Hobby and Supabase Free (Singapore), non-commercial use only.
+- Development uses its own Supabase project with invented data; database tests run in GitHub Actions. Never connect development or test code to the pilot project (ADR-0006).
 - Enforce authorization server-side and in RLS. Never trust client-supplied `user_id`.
 - Browser speech APIs are progressive enhancements; detect support and provide fallbacks.
 - Do not upload or persist learner audio until the Speaking design and its privacy rules are approved.
@@ -37,6 +38,7 @@ If a referenced source is missing, ask for it. Do not invent requirements from a
 - Top-level domains: `grammar`, `vocabulary`, `pronunciation`, `other`.
 - Source types: `auto_keyed`, `self_reported`, `teacher_reviewed`, `ai_pro`.
 - MVP: write MIE records only for mapped, deterministic Grammar items. Other misses stay in assessment evidence.
+- Official scoring runs in the database. `packages/assessment-engine` is the test reference; both must pass its shared `test-cases/`.
 - Map `error_code` per answer option. Reviews use equivalent items, never Form A/B items (ADR-0004).
 - Subtypes belong in `concept_key` / `error_code`; do not add top-level domains without an approved decision.
 - Auto-key only valid objective items with deterministic, versioned answer keys and tested error mappings.

@@ -1,6 +1,6 @@
 # Stoa Academy — Engineering Repository
 
-Source repository for the Stoa Academy MVP. The project is at milestone M0 (project memory and decisions); the application is not scaffolded yet.
+Source repository for the Stoa Academy MVP. The project has an application scaffold and database migrations for content, progress, assessment and MIE. Login and learning screens are not built yet, and no hosted database exists.
 
 **This repository is public.** Real assessment items and answer keys must not be committed here.
 
@@ -17,6 +17,17 @@ Source repository for the Stoa Academy MVP. The project is at milestone M0 (proj
 - MIE: Grammar items only in the MVP, following Technical PRD v1.0 and ADR-0004
 - Learner writing is stored temporarily with consent; no learner audio is uploaded until the Speaking design is approved
 - Create original Stoa content; do not reproduce source-book material
+
+## Run locally
+Requires Node.js 24 or later and pnpm 12.
+
+```sh
+pnpm install
+pnpm dev     # http://localhost:3000
+pnpm check   # lint, types, tests and production build
+```
+
+Database tests run in PGlite, without Docker. GitHub Actions repeats them on a temporary Supabase stack and adds tests of the real API and simultaneous requests. With Docker, the same checks run locally through `pnpm exec supabase start` and `pnpm test:supabase`. These tests refuse any database that is not on the same machine.
 
 ## Start
 1. Read `CLAUDE.md` and `docs/PROJECT_BASELINE.md`.

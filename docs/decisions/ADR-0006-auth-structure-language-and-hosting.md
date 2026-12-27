@@ -12,6 +12,7 @@ The PRD left the login method and hosting provider open, described a larger repo
 - Structure: full monorepo; single application; light monorepo.
 - Language: Indonesian; English; staged by phase.
 - Hosting: free tiers; paid database during the pilot; local only.
+- Development database: local Docker; separate hosted development project.
 
 ## Decision
 
@@ -57,6 +58,18 @@ Only the P1 column is built for the MVP. Interface text is kept separate from co
 1. Vercel Hobby and Supabase Free, with the database in Singapore.
 2. Database backups are taken manually and stored outside this public repository.
 
+### Development and test environments
+
+| Environment | Database | Data |
+|---|---|---|
+| Development | Separate Supabase Free project | Invented data only; may be reset at any time |
+| Automated tests | Temporary Supabase stack in GitHub Actions | Invented fixtures only |
+| Pilot | Its own Supabase Free project | Real learners |
+
+- Docker is not required on the developer's computer.
+- Schema changes reach the pilot project only as reviewed migrations that passed the automated tests.
+- Test workflows never receive pilot credentials.
+
 ## Facts checked on 2026-12-26
 Recheck before launch; these can change.
 
@@ -68,7 +81,9 @@ Sources: [Vercel terms](https://vercel.com/legal/terms), [Vercel Hobby](https://
 ## Consequences
 - People without a Google account cannot register. Account recovery depends on Google.
 - Google can block sign-in from in-app browsers, so learners need a prompt to open a regular browser.
-- Automated tests use a test account that works only in the local environment.
+- Automated tests use a test account that exists only in the development project and in GitHub Actions, never in the pilot project.
+- Full database tests run only after a push. Scoring and MIE logic is also tested locally without a database.
+- Development and pilot use both active projects that the Supabase Free plan allows.
 - A backup and restore procedure must be written and tested before the pilot.
 - A paid plan or another host is required before charging learners.
 

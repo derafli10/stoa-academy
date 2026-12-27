@@ -25,3 +25,6 @@ private-data/
 learner-uploads/
 audio-recordings/
 .claude/skills/
+next-env.d.ts
+*.tsbuildinfo
+.pnpm-store/
