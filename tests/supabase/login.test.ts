@@ -19,6 +19,7 @@ describe("a visitor who is not signed in", () => {
     "/akun",
     "/persiapan",
     "/belajar",
+    "/belajar/ulang",
     "/belajar/P1-U099",
     "/belajar/P1-U099/1",
   ])("is sent from %s to the login page", async (path) => {

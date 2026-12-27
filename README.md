@@ -1,6 +1,6 @@
 # Stoa Academy — Engineering Repository
 
-Source repository for the Stoa Academy MVP. The project has an application scaffold and database migrations for content, progress, assessment and MIE. The sample at `/contoh` uses invented lessons and saves progress in the browser only. Signed-in learners use `/belajar`, where the database scores answers and saves progress. That needs the [setup guide](docs/guides/login-setup.md), because no hosted database exists yet.
+Source repository for the Stoa Academy MVP. The project has an application scaffold and database migrations for content, progress, assessment and MIE. The sample at `/contoh` uses invented lessons and saves progress in the browser only. Signed-in learners use `/belajar`, where the database scores answers and saves progress, and `/belajar/ulang` to review their mistakes. That needs the [setup guide](docs/guides/login-setup.md), because no hosted database exists yet.
 
 **This repository is public.** Real assessment items and answer keys must not be committed here.
 

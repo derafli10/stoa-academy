@@ -45,20 +45,20 @@ export const sessionPayloadSchema = z.strictObject({
 });
 export type SessionPayload = z.infer<typeof sessionPayloadSchema>;
 
+export const promptSchema = z.object({
+  instruction: z.string().optional(),
+  instructionTranslation: z.string().optional(),
+  stem: text,
+  options: z.array(z.object({ code: text, text })).optional(),
+  minWords: z.number().optional(),
+  maxWords: z.number().optional(),
+});
 const itemSchema = z.object({
   itemKey: text,
   itemVersionId: z.number().int(),
   passage: z.string().nullable(),
-  prompt: z.object({
-    instruction: z.string().optional(),
-    instructionTranslation: z.string().optional(),
-    stem: text,
-    options: z.array(z.object({ code: text, text })).optional(),
-    minWords: z.number().optional(),
-    maxWords: z.number().optional(),
-  }),
+  prompt: promptSchema,
 });
-type Item = z.infer<typeof itemSchema>;
 
 const lessonSchema = z.object({
   sessionId: z.number().int(),
@@ -111,7 +111,7 @@ export function readLesson(stored: unknown, number: number): Lesson {
         key: block.key,
         title: block.title,
         type: "quiz",
-        question: toQuestion(item),
+        question: toQuestion(item.itemKey, item.prompt),
         ...(item.passage !== null && { passage: item.passage }),
       };
     }
@@ -133,7 +133,7 @@ export function readLesson(stored: unknown, number: number): Lesson {
     if (!item) continue;
     answers[item.itemKey] = {
       ...answer,
-      correctAnswers: answerTexts(toQuestion(item), correctAnswers),
+      correctAnswers: answerTexts(toQuestion(item.itemKey, item.prompt), correctAnswers),
     };
   }
 
@@ -168,7 +168,7 @@ export function readLesson(stored: unknown, number: number): Lesson {
   };
 }
 
-function toQuestion({ itemKey, prompt }: Item): Question {
+export function toQuestion(itemKey: string, prompt: z.infer<typeof promptSchema>): Question {
   return {
     itemKey,
     instruction: prompt.instruction ?? "",

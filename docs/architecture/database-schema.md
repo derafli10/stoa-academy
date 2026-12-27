@@ -234,6 +234,8 @@ Every learner function first locks the caller's profile row, so one learner's wr
 
 **Choosing a review item:** same error pattern, `review` kind and `published` status. Items already used for this mistake or open in another review are skipped. If none remain, the least recently seen item is used and marked as a repeat.
 
+**Review page:** the app reads the learner's open rows from `mistake_log` directly, because the access rules already limit them to the owner. It offers only due mistakes. `submit_review` decides again whether a review counts.
+
 **AI quotas:** three evaluations per learner in any 24 hours, plus a limit for the whole project that stays below the provider's daily limit. Both are settings. If a quota is reached, the learner gets the checklist.
 
 ## 7. Access rules

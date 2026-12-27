@@ -26,6 +26,7 @@ export default async function DashboardPage() {
           unitHref={`/belajar/${current.unitCode}`}
           reviews={reviews}
           timeZone={timezone}
+          reviewHref="/belajar/ulang"
         />
       ) : (
         <>

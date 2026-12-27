@@ -7,6 +7,9 @@ export type Refusal = keyof typeof id.player.refused;
 const refusals: Readonly<Record<string, Refusal>> = {
   "session is not open": "closed",
   "unit is locked": "locked",
+  "review is not open": "reviewed",
+  "mistake is already cleared": "reviewed",
+  "no review item is available": "noReviewItem",
 };
 
 const raisedByFunction = "P0001";

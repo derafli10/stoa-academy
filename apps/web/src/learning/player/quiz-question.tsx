@@ -14,9 +14,13 @@ type Props = Readonly<{
   question: Question;
   answer: SavedAnswer | undefined;
   onAnswer: PlayerControls["answer"];
+  /** Reviews allow one answer per question. */
+  canRetry?: boolean;
+  /** Extra text under the explanation. */
+  note?: string | undefined;
 }>;
 
-export function QuizQuestion({ question, answer, onAnswer }: Props) {
+export function QuizQuestion({ question, answer, onAnswer, canRetry = true, note }: Props) {
   const { itemKey, options } = question;
   const [response, setResponse] = useState(answer?.response ?? "");
   const [isRetrying, setIsRetrying] = useState(false);
@@ -115,11 +119,15 @@ export function QuizQuestion({ question, answer, onAnswer }: Props) {
         <Feedback
           ref={focusFeedback}
           answer={answer}
-          willReview={willReview}
-          onRetry={() => {
-            setResponse("");
-            setIsRetrying(true);
-          }}
+          note={willReview ? player.willReview : note}
+          onRetry={
+            canRetry
+              ? () => {
+                  setResponse("");
+                  setIsRetrying(true);
+                }
+              : undefined
+          }
         />
       ) : (
         <button
@@ -136,13 +144,13 @@ export function QuizQuestion({ question, answer, onAnswer }: Props) {
 
 function Feedback({
   answer,
-  willReview,
+  note,
   onRetry,
   ref,
 }: Readonly<{
   answer: SavedAnswer;
-  willReview: boolean;
-  onRetry: () => void;
+  note: string | undefined;
+  onRetry: (() => void) | undefined;
   ref: Ref<HTMLDivElement>;
 }>) {
   const { isCorrect, correctAnswers, rationale } = answer;
@@ -162,8 +170,8 @@ function Feedback({
         </p>
       )}
       <p className="mt-2 leading-relaxed">{rationale}</p>
-      {willReview ? <p className="mt-2 text-muted">{player.willReview}</p> : null}
-      {isCorrect ? null : (
+      {note ? <p className="mt-2 text-muted">{note}</p> : null}
+      {isCorrect || !onRetry ? null : (
         <button type="button" onClick={onRetry} className={`${secondaryButton} mt-4`}>
           {player.retry}
         </button>

@@ -4,17 +4,23 @@ import { redirect } from "next/navigation";
 import { createClient, getAuthConfig, requireAccount } from "@/auth/server";
 import { readDashboard } from "./dashboard";
 import { readLesson, type Lesson } from "./lesson-data";
+import { readReviewQueue } from "./reviews";
 import { refusalOf, RefusedError } from "./refusals";
+
+/** A database client that acts as the signed-in learner. */
+async function learnerClient() {
+  await requireAccount("ready");
+  const config = getAuthConfig();
+  if (!config) redirect("/masuk");
+  return createClient(config);
+}
 
 /**
  * Calls a database function as the signed-in learner. The database decides what the learner
  * may see or change, so callers never send a learner ID.
  */
 export async function callDatabase(name: string, args: Record<string, unknown> = {}) {
-  await requireAccount("ready");
-  const config = getAuthConfig();
-  if (!config) redirect("/masuk");
-  const supabase = await createClient(config);
+  const supabase = await learnerClient();
   const { data, error } = await supabase.rpc(name, args);
   if (error) {
     const refusal = refusalOf(error);
@@ -27,6 +33,17 @@ export async function callDatabase(name: string, args: Record<string, unknown> =
 }
 
 export const getDashboard = cache(async () => readDashboard(await callDatabase("get_dashboard")));
+
+/** The access rules return only the learner's own mistakes. */
+export async function getReviewQueue() {
+  const supabase = await learnerClient();
+  const { data, error } = await supabase
+    .from("mistake_log")
+    .select("id, next_review_at, error_patterns(label)")
+    .not("next_review_at", "is", null);
+  if (error) throw new Error(`Could not read the review queue: ${error.code}`);
+  return readReviewQueue(data);
+}
 
 export async function getLesson(unitCode: string, number: number): Promise<Lesson | null> {
   const stored = await callDatabase("get_session", {
