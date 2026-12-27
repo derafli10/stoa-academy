@@ -1,15 +1,20 @@
 import Link from "next/link";
-import { primaryButton } from "@/components/styles";
+import { primaryButton, textButton } from "@/components/styles";
 import { id } from "@/messages/id";
 
 export default function HomePage() {
-  const { home, meta, sessions } = id;
+  const { home, login, meta, sessions } = id;
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-6 sm:px-8 sm:py-10">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-lg font-bold text-brand">{meta.title}</p>
-        <p className="rounded-full bg-sun px-3 py-1 text-sm font-semibold">{home.status}</p>
+        <div className="flex items-center gap-4">
+          <p className="rounded-full bg-sun px-3 py-1 text-sm font-semibold">{home.status}</p>
+          <Link href="/masuk" className={textButton}>
+            {login.heading}
+          </Link>
+        </div>
       </header>
 
       <main className="mt-14 grid gap-12 md:mt-24 md:grid-cols-2 md:gap-16">

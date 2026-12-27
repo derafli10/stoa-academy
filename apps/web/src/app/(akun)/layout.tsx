@@ -1,0 +1,16 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { id } from "@/messages/id";
+
+export default function AccountLayout({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <div className="mx-auto max-w-xl px-5 pb-16 sm:px-8">
+      <header className="border-b border-line py-4">
+        <Link href="/" className="inline-block py-2 text-lg font-bold text-brand">
+          {id.meta.title}
+        </Link>
+      </header>
+      <main className="pt-10">{children}</main>
+    </div>
+  );
+}
