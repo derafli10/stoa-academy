@@ -1,6 +1,6 @@
 # Database schema specification
 
-- Status: Approved design. No migration exists and nothing here has been run.
+- Status: Approved design. Migration steps 1 to 6 of section 14 are written and tested locally with PGlite. They have not been applied to a Supabase project.
 - Date: 2026-12-26
 - Scope: MVP vertical slice P1-U001
 - Based on: Technical PRD v1.0 and ADR-0002 to ADR-0007
@@ -28,8 +28,10 @@ Functions in `public` are thin `security invoker` wrappers. When elevated rights
 
 - Content rows use `bigint` identity keys plus a stable unique text identifier from ADR-0005.
 - Rows created by learners use `uuid` keys.
+- Learner tables reference `profiles`, so nothing can be saved before onboarding.
 - Child rows repeat `user_id` and use a composite foreign key, such as `(attempt_id, user_id)`, so a row cannot point to another learner's parent.
 - Fixed value lists use `text` with a `CHECK` constraint.
+- Content versions are whole numbers starting at 1. A new version must be higher than the last one.
 - Every foreign key is indexed.
 - User-owned rows cascade when the account is deleted. Content referenced by user records cannot be deleted, only retired.
 
@@ -45,18 +47,28 @@ All tables in this section are in `public` unless marked `private`. `status` is 
 | `learning_path_units` | `path_id`, `unit_id`, `path_order`, `prerequisite_unit_id` | Unique `(path_id, path_order)`; learning order comes from here, not from `unit_code` |
 | `sessions` | `id`, `unit_id`, `session_no`, `session_key` | Unique `(unit_id, session_no)` |
 | `session_versions` | `id`, `session_id`, `version`, `status`, `payload`, `published_at` | Unique `(session_id, version)`; at most one `published` version per session |
+| `session_version_items` | `session_version_id`, `item_version_id`, `block_key`, `position`, `is_required` | Exact item versions used by a session version; only `session` items of that session |
 | `error_patterns` | `id`, `domain`, `concept_key`, `error_code`, `label` | Unique `(concept_key, error_code)`; holds the taxonomy in ADR-0004 |
 | `stimulus_versions` | `id`, `stimulus_key`, `version`, `kind`, `body`, `asset_path`, `is_scorable`, `status` | Listening is not scorable until a fixed recording is approved |
 | `items` | `id`, `item_key`, `kind`, `unit_id`, `outcome_id`, `domain`, `source_skill`, `pattern_id` | `kind` is `session`, `assessment` or `review`; `pattern_id` is required for review items |
-| `item_versions` | `id`, `item_id`, `version`, `status`, `response_type`, `prompt`, `max_points`, `feedback_key`, `stimulus_version_id` | Unique `(item_id, version)`; `prompt` holds the question and option codes, never the answer |
+| `item_versions` | `id`, `item_id`, `version`, `status`, `response_type`, `prompt`, `max_points`, `feedback_key`, `stimulus_version_id`, `rubric_id` | One version number per item; writing items need a rubric; `prompt` holds the question and option codes, never the answer |
 | `assessment_forms` | `id`, `form_key`, `version`, `unit_id`, `form_type`, `blueprint_version`, `policy_version`, `status` | Unique `(form_key, version)` |
 | `assessment_form_items` | `form_id`, `item_version_id`, `position` | Only `assessment` items; unique `(form_id, position)` |
 | `rubrics` | `id`, `rubric_key`, `version`, `criteria`, `status` | Unique `(rubric_key, version)` |
 | `private.item_keys` | `item_version_id`, `answer_key_version`, `accepted_answers`, `rationale` | One key per item version |
 | `private.item_error_map` | `item_version_id`, `response_value`, `pattern_id` | One row per diagnosable wrong option; options without a row create no MIE record |
-| `private.stimulus_transcripts` | `stimulus_version_id`, `transcript` | Returned only after submission |
+| `private.stimulus_transcripts` | `stimulus_version_id`, `transcript` | Required for audio; returned only after submission |
+| `private.published_versions` | `kind`, `object_key`, `version`, `content_hash`, `published_by`, `published_at` | Publishing record; the hash also covers answers, so learners must not see it |
 
-`payload`, `prompt`, `criteria`, `body` and `accepted_answers` are `jsonb` validated by the publishing script. The script rejects any learner-readable field that contains an answer key, a rationale or a transcript.
+`payload`, `prompt`, `criteria` and `body` are `jsonb`; `accepted_answers` is a text array.
+
+`publish_content` checks these rules in the database and saves nothing if one fails:
+- A prompt has only its known fields. A payload or stimulus body has no field named after an answer, rationale, transcript or error code.
+- A published session or form uses only published item versions. A published item uses only published stimuli and rubrics.
+- A stimulus is never shared between session items and hidden items.
+- Only Grammar items map errors, and every mapped pattern has at least three published review items.
+
+Field names cannot reveal an answer written into ordinary text. The publishing script must compare the text with the key, rationale and transcript, and reviewers must check it.
 
 ## 3. Learner tables
 
@@ -91,7 +103,7 @@ The result per outcome is calculated by the view `outcome_evidence` (`security_i
 | Table | Main columns | Rules |
 |---|---|---|
 | `mistake_log` | `id`, `user_id`, `unit_id`, `item_id`, `item_version_id`, `outcome_id`, `domain`, `concept_key`, `error_code`, `source_skill`, `source_type`, `answer_key_version`, `feedback_key`, `review_stage`, `wrong_count`, `next_review_at`, `last_seen_at`, `mastered_at` | Unique `(user_id, unit_id, item_id)`; enums follow the PRD; no raw response |
-| `mistake_reviews` | `id`, `user_id`, `mistake_id`, `item_version_id`, `stage_at_issue`, `is_due`, `is_repeat_item`, `issued_at`, `answered_at`, `response_value`, `is_correct` | History of review items; one open review per mistake |
+| `mistake_reviews` | `id`, `user_id`, `mistake_id`, `item_version_id`, `stage_at_issue`, `is_due`, `is_repeat_item`, `issued_at`, `answered_at`, `response_value`, `is_correct` | History of review items; one open review per mistake; `is_due` is set when the learner answers, and false means early practice |
 
 `mistake_log` constraints:
 - `review_stage` is between 1 and 4.
@@ -122,8 +134,8 @@ These tables are in `private`. No learner role has table privileges on them.
 | `calibration_samples` | `id`, `submission_id`, `consent_id`, `body`, `closed_at` | Copy used for human rating, with separate consent |
 | `calibration_assignments` | `sample_id`, `rater_id`, `assigned_at` | Limits each rater to assigned samples |
 | `calibration_ratings` | `sample_id`, `rater_id`, `rubric_id`, `criterion_code`, `rating`, `note`, `rated_at` | Unique per sample, rater and criterion; rating 1–4 |
-| `app_settings` | `key`, `value`, `updated_at` | Quotas, retention days, form interval, feature switches |
-| `audit_log` | `id`, `actor_id`, `action`, `target`, `details`, `created_at` | Append-only; no learner text |
+| `app_settings` | `key`, `value` (integer), `description`, `updated_at` | Quotas, retention days, form interval, feature switches |
+| `audit_log` | `id`, `actor_id`, `subject_user_id`, `action`, `target`, `details`, `created_at` | Append-only; no learner text; deleting an account clears its IDs and keeps the entry |
 | `erasure_log` | `user_id`, `requested_at`, `completed_at` | No foreign key; lets a restored backup be cleaned again |
 
 ## 5. Relationships
@@ -138,6 +150,8 @@ erDiagram
   assessment_forms ||--o{ assessment_form_items : lists
   item_versions ||--o{ assessment_form_items : "used in"
   profiles ||--o{ user_session_progress : owns
+  session_versions ||--o{ session_version_items : lists
+  item_versions ||--o{ session_version_items : "used in"
   session_versions ||--o{ user_session_progress : "runs on"
   user_session_progress ||--o{ activity_responses : records
   profiles ||--o{ assessment_attempts : owns
@@ -162,10 +176,11 @@ Granted to `authenticated` only.
 | `start_session(session_id)` | Resumes the open run or starts one on the published version |
 | `save_position(session_progress_id, block_key)` | Saves the last position |
 | `submit_activity(request_id, session_progress_id, item_version_id, response)` | Scores, stores the response, updates MIE and returns the rationale |
-| `complete_session(request_id, session_progress_id, reflection_note)` | Completes the run when its required activities are done |
+| `complete_session(request_id, session_progress_id, reflection_note)` | Completes the run when its required questions are answered; writing does not block it, because the text may stay on the device |
 | `start_attempt(form_id)` | Checks availability, creates or resumes the attempt and returns its questions without keys |
 | `save_answer(attempt_id, item_version_id, response)` | Saves an answer without revealing whether it is correct |
 | `submit_attempt(request_id, attempt_id)` | Scores the whole attempt once, updates MIE and returns results and rationales |
+| `get_attempt_result(attempt_id)` | Returns the results and rationales of a completed attempt again |
 | `start_review(mistake_id)` | Picks an equivalent item and returns it without its key |
 | `submit_review(request_id, review_id, response)` | Scores the review and moves the original record |
 | `submit_writing(request_id, session_progress_id, item_version_id, body)` | Requires consent; stores the text with an expiry date |
@@ -179,7 +194,7 @@ Granted to `service_role` only.
 |---|---|
 | `begin_evaluation(submission_id)` | Checks consent and quotas under a lock, then returns the text without identity data |
 | `save_evaluation(...)` | Saves learner feedback and the internal rating in one transaction |
-| `publish_content(...)` | Publishes validated versions and retires the previous one |
+| `publish_content(bundle, actor_id)` | Publishes a bundle in one transaction and retires the previous versions; repeating the same bundle changes nothing |
 | `purge_expired()` | Deletes expired text, old idempotency rows and audit entries older than one year |
 | `erase_user(user_id)` | Logs the erasure, revokes sessions, then deletes the account and its rows |
 | `set_role(...)`, `assign_sample(...)` | Changes access and writes to the audit log |
@@ -188,13 +203,19 @@ Raters use two further functions, `get_assigned_samples()` and `submit_rating(..
 
 ### Main rules
 
+**Official scoring runs in the database.** The TypeScript package `packages/assessment-engine` is the reference used by tests and content validation; it never decides a learner's result. Both implementations must pass the same cases in `packages/assessment-engine/test-cases/`. A rule change starts by changing those cases.
+
+Every learner function first locks the caller's profile row, so one learner's writes run one at a time.
+
 **Submitting an answer** runs in one transaction:
 1. Insert `(user_id, request_id)` into `processed_requests`. If it exists with the same input, return the saved result. If the input differs, reject the call.
 2. Lock the parent run, attempt or review, and check its owner and status.
 3. Check that the item version belongs to that session version, form or review.
 4. Score against the key and save the key version.
 5. If the answer is wrong and its option has an error pattern, update `mistake_log`.
-6. Save and return the result.
+6. Save and return the result. The saved copy never contains the learner's answer.
+
+**Opening content:** a unit opens when it is on a published path and its prerequisite is completed. Form B and later forms open after the form before them. Form A does not require finished sessions; the interface may recommend them.
 
 **MIE transitions**
 
@@ -220,7 +241,7 @@ RLS is enabled on every table in both schemas. `anon` has no access to any table
 | Table | `authenticated` may | Row condition |
 |---|---|---|
 | `learning_paths`, `learning_outcomes`, `units`, `rubrics` | Select | `status = 'published'` |
-| `learning_path_units`, `sessions` | Select | Parent is published |
+| `learning_path_units`, `sessions`, `session_version_items` | Select | Parent is readable |
 | `session_versions` | Select | Published, or used by the learner's own run |
 | `items`, `item_versions` | Select | `kind = 'session'` only, and published or used in the learner's own run |
 | `stimulus_versions` | Select | Used by a readable session item |
@@ -294,7 +315,7 @@ Other indexes are added only after checking real query plans.
 
 ## 10. Test list
 
-Database tests use pgTAP in transactions that roll back. Application tests use Vitest and Playwright. All fixtures use invented items.
+Database tests run the real migrations in PGlite through Vitest, in transactions that roll back. PGlite imitates Supabase roles and sign-in, so the same migrations must also pass on a temporary Supabase stack in GitHub Actions before any hosted project uses them. PGlite has a single connection, so tests of simultaneous requests (ASM-03, MIE-12, PRV-03) also need that stack. Application tests use Vitest and Playwright. All fixtures use invented items.
 
 ### Access
 
@@ -341,12 +362,13 @@ Database tests use pgTAP in transactions that roll back. Application tests use V
 | ASM-07 | A submitted attempt cannot be changed or scored again |
 | ASM-08 | An item outside the session, form or review is rejected |
 | ASM-09 | Accepted variants, letter case and spacing are scored as defined |
-| ASM-10 | Omitted, invalid and unscorable answers are counted separately |
+| ASM-10 | Omitted, invalid and unscorable answers are counted separately; omitted items stay in the total, and an outcome with no answered item is `NR` |
 | ASM-11 | Listening without a fixed recording is `NR` and leaves the score |
 | ASM-12 | Outcomes not covered by P1-U001 are `NR` |
 | ASM-13 | No result contains a band or triggers a phase change |
 | ASM-14 | Form B cannot start until three days after Form A is completed |
 | ASM-15 | A unit is completed only after five finished sessions and a submitted Form A, and completion changes no outcome status |
+| ASM-16 | SQL scoring and outcome evidence match every shared test case |
 
 ### MIE
 
@@ -365,6 +387,7 @@ Database tests use pgTAP in transactions that roll back. Application tests use V
 | MIE-11 | Two due mistakes with one pattern receive different items |
 | MIE-12 | Two simultaneous review submissions advance one stage only |
 | MIE-13 | A wrong answer to the same item outside a review restarts stage 1 and adds one to the count |
+| MIE-14 | SQL error mapping, transitions and review selection match every shared test case |
 
 ### Writing, privacy and deletion
 
@@ -434,5 +457,5 @@ Each step ships with its access rules and tests.
 
 - [Securing the Data API](https://supabase.com/docs/guides/api/securing-your-api): explicit grants, default privileges and private schemas
 - [Supabase Cron](https://supabase.com/docs/guides/cron)
-- [Database testing](https://supabase.com/docs/guides/local-development/testing/overview): pgTAP and `supabase test db`
+- [Database testing](https://supabase.com/docs/guides/local-development/testing/overview)
 - [Supabase changelog](https://supabase.com/changelog): recheck breaking changes before writing migrations

@@ -18,10 +18,12 @@ The [database schema specification](../architecture/database-schema.md) left six
 4. Manual backups exclude learner writing and calibration copies.
 5. Audit log entries are kept for one year.
 6. A unit is completed when all five sessions are finished and Form A is submitted. Completion is not evidence of mastery.
+7. Official scoring and MIE transitions run in database functions. The TypeScript engine is the test reference, and both must pass the same shared cases.
 
 ## Consequences
 - The MVP ships without the basic XP and streaks listed in Technical PRD §2.2 and FR-017.
 - Learner writing cannot be recovered if the database is lost.
+- Scoring rules exist in SQL and TypeScript, so a rule change must update both.
 - The purge job must also remove audit entries older than one year.
 
 ## Revisit when
