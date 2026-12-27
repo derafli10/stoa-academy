@@ -1,31 +1,19 @@
-"use client";
-
 import Link from "next/link";
 import { primaryButton, textButton } from "@/components/styles";
-import type { Session } from "@/learning/lesson";
-import { emptyProgress, nextSessionKey, sessionStatus } from "@/learning/progress";
-import { useProgress } from "@/learning/use-progress";
+import { formatDay, nextSession, type Reviews, type SessionSummary } from "@/learning/dashboard";
 import { id } from "@/messages/id";
 
-export type SessionSummary = Pick<
-  Session,
-  "sessionKey" | "number" | "title" | "focus" | "minutes"
->;
+type Props = Readonly<{
+  sessions: readonly SessionSummary[];
+  unitHref: string;
+  reviews: Reviews;
+  timeZone?: string;
+}>;
 
-const dateFormat = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long" });
-
-export function Dashboard({ sessions }: Readonly<{ sessions: readonly SessionSummary[] }>) {
-  const [progress, update] = useProgress();
+export function DashboardView({ sessions, unitHref, reviews, timeZone }: Props) {
   const { learn } = id;
-  if (!progress) return <p className="mt-6 min-h-96 text-muted">{learn.loading}</p>;
-
-  const keys = sessions.map(({ sessionKey }) => sessionKey);
-  const next = sessions.find(({ sessionKey }) => sessionKey === nextSessionKey(progress, keys));
-  const done = keys.filter((key) => sessionStatus(progress, key) === "completed").length;
-  const reviews = Object.values(progress.mistakes)
-    .map(({ nextReviewAt }) => nextReviewAt)
-    .sort();
-  const hasProgress = progress !== emptyProgress && Object.keys(progress.sessions).length > 0;
+  const next = nextSession(sessions);
+  const done = sessions.filter(({ status }) => status === "completed").length;
 
   return (
     <>
@@ -42,12 +30,10 @@ export function Dashboard({ sessions }: Readonly<{ sessions: readonly SessionSum
               {learn.sessionNumber(next.number)}: {next.focus}. {learn.minutes(next.minutes)}.
             </p>
             <Link
-              href={`/belajar/contoh/${next.number}`}
+              href={`${unitHref}/${next.number}`}
               className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-sun px-5 py-2 font-semibold text-ink hover:bg-sun/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              {sessionStatus(progress, next.sessionKey) === "in_progress"
-                ? learn.resume
-                : learn.start}
+              {next.status === "in_progress" ? learn.resume : learn.start}
             </Link>
           </>
         ) : (
@@ -70,7 +56,7 @@ export function Dashboard({ sessions }: Readonly<{ sessions: readonly SessionSum
             className="progress-bar mt-2 block w-56"
           />
         </div>
-        <Link href="/belajar/contoh" className={next ? textButton : primaryButton}>
+        <Link href={unitHref} className={next ? textButton : primaryButton}>
           {learn.openUnit}
         </Link>
       </div>
@@ -79,27 +65,15 @@ export function Dashboard({ sessions }: Readonly<{ sessions: readonly SessionSum
         <h2 id="review" className="text-xl font-bold">
           {learn.reviewHeading}
         </h2>
-        {reviews[0] === undefined ? (
+        {reviews.nextAt === null ? (
           <p className="mt-2 text-muted">{learn.reviewNone}</p>
         ) : (
           <p className="mt-2">
-            {learn.reviewSome(reviews.length, dateFormat.format(new Date(reviews[0])))}{" "}
+            {learn.reviewSome(reviews.count, formatDay(reviews.nextAt, timeZone))}{" "}
             <span className="text-muted">{learn.reviewLater}</span>
           </p>
         )}
       </section>
-
-      {hasProgress ? (
-        <button
-          type="button"
-          className={`${textButton} mt-6`}
-          onClick={() => {
-            if (window.confirm(learn.resetConfirm)) update(() => emptyProgress);
-          }}
-        >
-          {learn.reset}
-        </button>
-      ) : null}
     </>
   );
 }

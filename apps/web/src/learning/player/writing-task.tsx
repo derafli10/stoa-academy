@@ -2,7 +2,6 @@
 
 import { field, textButton } from "@/components/styles";
 import type { Block } from "@/learning/lesson";
-import { deleteDraft, saveDraft, type Progress } from "@/learning/progress";
 import { id } from "@/messages/id";
 import { Checklist, Translation } from "./blocks";
 
@@ -10,15 +9,13 @@ const { player } = id;
 
 type Props = Readonly<{
   block: Extract<Block, { type: "writing" }>;
-  draftKey: string;
-  progress: Progress;
-  update: (change: (progress: Progress) => Progress) => void;
+  text: string;
+  onChange: (text: string) => void;
 }>;
 
 const maxLength = 4000;
 
-export function WritingTask({ block, draftKey, progress, update }: Props) {
-  const text = progress.drafts[draftKey] ?? "";
+export function WritingTask({ block, text, onChange }: Props) {
   const words = text.match(/\S+/g)?.length ?? 0;
 
   return (
@@ -35,10 +32,7 @@ export function WritingTask({ block, draftKey, progress, update }: Props) {
           maxLength={maxLength}
           value={text}
           aria-describedby="writing-help"
-          onChange={(event) => {
-            const { value } = event.target;
-            update((current) => saveDraft(current, draftKey, value));
-          }}
+          onChange={(event) => onChange(event.target.value)}
           className={`${field} mt-1 leading-relaxed`}
         />
       </label>
@@ -51,7 +45,7 @@ export function WritingTask({ block, draftKey, progress, update }: Props) {
         <button
           type="button"
           className={textButton}
-          onClick={() => update((current) => deleteDraft(current, draftKey))}
+          onClick={() => onChange("")}
         >
           {player.deleteDraft}
         </button>

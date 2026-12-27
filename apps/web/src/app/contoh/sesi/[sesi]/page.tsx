@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { SamplePlayer } from "@/learning/player/sample-player";
 import { sampleUnit } from "@/learning/sample-lessons";
 import { id } from "@/messages/id";
-import { SessionPlayer } from "./session-player";
+import { sampleHref } from "../../sample";
 
 type Props = Readonly<{ params: Promise<{ sesi: string }> }>;
 
@@ -24,5 +25,12 @@ export default async function SessionPage({ params }: Props) {
   const session = await findSession(params);
   if (!session) notFound();
   const hasNext = sampleUnit.sessions.some(({ number }) => number === session.number + 1);
-  return <SessionPlayer key={session.sessionKey} session={session} hasNext={hasNext} />;
+  return (
+    <SamplePlayer
+      key={session.sessionKey}
+      session={session}
+      hasNext={hasNext}
+      unitHref={sampleHref}
+    />
+  );
 }

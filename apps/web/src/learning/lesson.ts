@@ -12,7 +12,7 @@ export type Block = Readonly<
   { key: string; title: string } & (
     | { type: "text"; paragraphs: readonly string[]; translation?: string }
     | { type: "vocabulary"; words: readonly Readonly<{ term: string; meaning: string }>[] }
-    | { type: "tip"; explanation: string; wrong: string; right: string }
+    | { type: "tip"; text: string; wrong: string; right: string }
     | { type: "listening"; intro: string; script: string }
     | { type: "quiz"; question: Question; passage?: string }
     | { type: "speaking"; prompt: string; translation: string; checklist: readonly string[] }

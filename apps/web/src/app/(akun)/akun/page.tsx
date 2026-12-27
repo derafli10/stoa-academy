@@ -5,7 +5,7 @@ import { primaryButton } from "@/components/styles";
 import { id } from "@/messages/id";
 import { SignOutButton } from "../sign-out-button";
 
-const { account: text, home, meta } = id;
+const { account: text, meta } = id;
 export const metadata: Metadata = { title: `${text.heading} | ${meta.title}` };
 
 export default async function AccountPage() {
@@ -15,9 +15,9 @@ export default async function AccountPage() {
       <h1 className="text-3xl font-bold break-words">
         {displayName ? text.welcomeName(displayName) : text.welcome}
       </h1>
-      <p className="mt-3 text-lg leading-relaxed text-muted">{text.notConnected}</p>
+      <p className="mt-3 text-lg leading-relaxed text-muted">{text.ready}</p>
       <Link href="/belajar" className={`${primaryButton} mt-8`}>
-        {home.tryDemo}
+        {text.learn}
       </Link>
       <SignOutButton />
     </>

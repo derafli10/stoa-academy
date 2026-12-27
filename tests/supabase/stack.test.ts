@@ -44,7 +44,9 @@ describe("the Data API", () => {
   });
 
   it("shows published sessions to a signed-in learner", async () => {
-    const { status, body } = await ana.get("sessions?select=session_key");
+    const { status, body } = await ana.get(
+      "sessions?select=session_key&session_key=like.STOA-P1-U001-*",
+    );
     expect(status).toBe(200);
     expect(body).toHaveLength(5);
   });

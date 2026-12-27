@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState, useTransition } from "react";
 import { primaryButton, secondaryButton, textButton } from "@/components/styles";
-import { questionKeys, type Session } from "@/learning/lesson";
-import { completeSession, goToStep, openSession } from "@/learning/progress";
-import { useProgress } from "@/learning/use-progress";
+import type { Session } from "@/learning/lesson";
+import { errorText } from "@/learning/refusals";
 import { id } from "@/messages/id";
 import { BlockContent } from "./blocks";
+import type { PlayerControls } from "./controls";
 import { FinishStep } from "./finish-step";
 import { SessionResult } from "./session-result";
 
@@ -16,10 +16,13 @@ const { learn, player } = id;
 export function SessionPlayer({
   session,
   hasNext,
-}: Readonly<{ session: Session; hasNext: boolean }>) {
-  const [progress, update] = useProgress();
+  controls,
+}: Readonly<{ session: Session; hasNext: boolean; controls: PlayerControls }>) {
+  const [error, setError] = useState<string | null>(null);
+  const [isOpening, startOpening] = useTransition();
   const moved = useRef(false);
-  const { sessionKey, blocks } = session;
+  const { blocks } = session;
+  const { saved } = controls;
 
   /** After a move, focus goes to the new heading so keyboard and screen-reader users follow. */
   const focusHeading = (heading: HTMLHeadingElement | null) => {
@@ -29,12 +32,24 @@ export function SessionPlayer({
     }
   };
 
-  if (!progress) return <p className="min-h-96 text-muted">{learn.loading}</p>;
-  const saved = progress.sessions[sessionKey];
   const open = () => {
-    moved.current = true;
-    update((current) => openSession(current, sessionKey));
+    if (isOpening) return;
+    setError(null);
+    startOpening(async () => {
+      moved.current = true;
+      try {
+        await controls.open();
+      } catch (cause) {
+        moved.current = false;
+        setError(errorText(cause, player.openError));
+      }
+    });
   };
+  const openError = error ? (
+    <p role="alert" className="mt-4 font-semibold text-miss">
+      {error}
+    </p>
+  ) : null;
 
   if (!saved) {
     return (
@@ -46,8 +61,14 @@ export function SessionPlayer({
         <p className="mt-6 font-semibold">{player.objective}</p>
         <p className="mt-1 text-lg">{session.objective}</p>
         <p className="mt-4 text-muted">{learn.minutes(session.minutes)}.</p>
-        <button type="button" className={`${primaryButton} mt-8`} onClick={open}>
-          {learn.start}
+        {openError}
+        <button
+          type="button"
+          disabled={isOpening}
+          className={`${primaryButton} mt-8`}
+          onClick={open}
+        >
+          {isOpening ? player.opening : learn.start}
         </button>
       </>
     );
@@ -55,13 +76,18 @@ export function SessionPlayer({
 
   if (saved.status === "completed") {
     return (
-      <SessionResult
-        session={session}
-        progress={progress}
-        hasNext={hasNext}
-        headingRef={focusHeading}
-        onRepeat={open}
-      />
+      <>
+        <SessionResult
+          session={session}
+          saved={saved}
+          hasNext={hasNext}
+          unitHref={controls.unitHref}
+          headingRef={focusHeading}
+          isOpening={isOpening}
+          onRepeat={open}
+        />
+        {openError}
+      </>
     );
   }
 
@@ -71,7 +97,7 @@ export function SessionPlayer({
   const move = (target: number) => {
     moved.current = true;
     window.scrollTo({ top: 0 });
-    update((current) => goToStep(current, sessionKey, target));
+    controls.goToStep(target);
   };
   const isUnanswered = block?.type === "quiz" && !(block.question.itemKey in saved.answers);
 
@@ -81,7 +107,7 @@ export function SessionPlayer({
         <p id="step" className="text-muted">
           {player.step(step + 1, total)}
         </p>
-        <Link href="/belajar/contoh" className={textButton}>
+        <Link href={controls.unitHref} className={textButton}>
           {player.exit}
         </Link>
       </div>
@@ -101,23 +127,24 @@ export function SessionPlayer({
             <BlockContent
               key={`${block.key}-content`}
               block={block}
-              sessionKey={sessionKey}
-              progress={progress}
-              update={update}
+              controls={controls}
             />
           </>
         ) : (
           <FinishStep
             session={session}
-            progress={progress}
+            answers={saved.answers}
             headingRef={focusHeading}
             onOpenStep={move}
-            onFinish={(reflection) => {
+            onFinish={async (reflection) => {
               moved.current = true;
+              try {
+                await controls.finish(reflection);
+              } catch (cause) {
+                moved.current = false;
+                throw cause;
+              }
               window.scrollTo({ top: 0 });
-              update((current) =>
-                completeSession(current, sessionKey, questionKeys(session), reflection),
-              );
             }}
           />
         )}

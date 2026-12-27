@@ -80,5 +80,5 @@ export async function signUpLearner() {
     p_timezone: "Asia/Jakarta",
     p_age_confirmed: true,
   });
-  return { id, learner };
+  return { id, email, password, learner };
 }

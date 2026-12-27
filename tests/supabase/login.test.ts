@@ -15,7 +15,13 @@ const at = (path: string) => expect.stringMatching(new RegExp(`${path.replace("?
 const session = ({ cookies }: Visitor) => [...cookies.keys()].filter((name) => name.includes("auth-token"));
 
 describe("a visitor who is not signed in", () => {
-  it.each(["/akun", "/persiapan"])("is sent from %s to the login page", async (path) => {
+  it.each([
+    "/akun",
+    "/persiapan",
+    "/belajar",
+    "/belajar/P1-U099",
+    "/belajar/P1-U099/1",
+  ])("is sent from %s to the login page", async (path) => {
     expect(await new Visitor().open(path)).toMatchObject({ status: 307, location: at("/masuk") });
   });
 
@@ -91,14 +97,14 @@ describe("a new learner", () => {
       isAdult: "on",
       timezone: "Asia/Makassar",
     });
-    expect(saved).toMatchObject({ status: 303, location: at("/akun") });
+    expect(saved).toMatchObject({ status: 303, location: at("/belajar") });
 
     const account = await visitor.open("/akun");
     expect(account.status).toBe(200);
     expect(account.text).toContain("Ana &lt;b&gt;");
     expect(account.headers.get("cache-control")).toMatch(/no-store/);
-    expect(await visitor.open("/masuk")).toMatchObject({ location: at("/akun") });
-    expect(await visitor.open("/persiapan")).toMatchObject({ location: at("/akun") });
+    expect(await visitor.open("/masuk")).toMatchObject({ location: at("/belajar") });
+    expect(await visitor.open("/persiapan")).toMatchObject({ location: at("/belajar") });
 
     // Another visitor must not see this page.
     expect(await new Visitor().open("/akun")).toMatchObject({ location: at("/masuk") });

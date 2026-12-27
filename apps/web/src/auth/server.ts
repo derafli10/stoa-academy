@@ -30,7 +30,7 @@ export type Account =
   | { status: "not_configured" }
   | { status: "signed_out" }
   | { status: "needs_onboarding" }
-  | { status: "ready"; displayName: string | null };
+  | { status: "ready"; userId: string; displayName: string | null; timezone: string };
 
 /** Who is asking? The token is verified; the database then applies its own access rules. */
 export const getAccount = cache(async (): Promise<Account> => {
@@ -44,12 +44,16 @@ export const getAccount = cache(async (): Promise<Account> => {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("display_name")
-    .maybeSingle<{ display_name: string | null }>();
+    .select("display_name, timezone")
+    .maybeSingle<{ display_name: string | null; timezone: string }>();
   if (error) throw new Error(`Could not read the profile: ${error.code}`);
-  return profile
-    ? { status: "ready", displayName: profile.display_name }
-    : { status: "needs_onboarding" };
+  if (!profile) return { status: "needs_onboarding" };
+  return {
+    status: "ready",
+    userId: data.claims.sub,
+    displayName: profile.display_name,
+    timezone: profile.timezone,
+  };
 });
 
 /** Sends the visitor to the page that fits their account, unless they are already there. */
@@ -58,7 +62,7 @@ export async function requireAccount<Status extends "needs_onboarding" | "ready"
 ): Promise<Extract<Account, { status: Status }>> {
   const account = await getAccount();
   if (account.status === status) return account as Extract<Account, { status: Status }>;
-  if (account.status === "ready") redirect("/akun");
+  if (account.status === "ready") redirect("/belajar");
   if (account.status === "needs_onboarding") redirect("/persiapan");
   redirect("/masuk");
 }

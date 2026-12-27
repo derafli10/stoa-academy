@@ -23,7 +23,7 @@ export default function HomePage() {
             {home.heading}
           </h1>
           <p className="mt-5 max-w-prose text-lg leading-relaxed text-muted">{home.intro}</p>
-          <Link href="/belajar" className={`${primaryButton} mt-8`}>
+          <Link href="/contoh" className={`${primaryButton} mt-8`}>
             {home.tryDemo}
           </Link>
         </div>
