@@ -19,7 +19,7 @@ function stored(number: number, run: object | null = null) {
       itemVersionId: 100 + index,
       responseType: item.responseType,
       prompt: item.prompt,
-      passage: stimulus?.body.text ?? null,
+      passage: stimulus && "text" in stimulus.body ? stimulus.body.text : null,
     };
   });
   return { sessionId: 7, payload: session.payload, hasNext: number < 5, items, run };

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type FormEvent, type Ref } from "react";
-import { field, primaryButton, secondaryButton } from "@/components/styles";
+import { primaryButton, secondaryButton } from "@/components/styles";
 import type { Question } from "@/learning/lesson";
 import type { SavedAnswer } from "@/learning/progress";
 import { errorText } from "@/learning/refusals";
 import { id } from "@/messages/id";
+import { AnswerField } from "./answer-field";
 import type { PlayerControls } from "./controls";
 
 const { player } = id;
@@ -21,7 +22,6 @@ type Props = Readonly<{
 }>;
 
 export function QuizQuestion({ question, answer, onAnswer, canRetry = true, note }: Props) {
-  const { itemKey, options } = question;
   const [response, setResponse] = useState(answer?.response ?? "");
   const [isRetrying, setIsRetrying] = useState(false);
   const [willReview, setWillReview] = useState(false);
@@ -62,51 +62,7 @@ export function QuizQuestion({ question, answer, onAnswer, canRetry = true, note
   return (
     <form ref={form} onSubmit={submit} className="mt-4">
       <fieldset disabled={isChecked || isChecking}>
-        <legend>
-          <span lang="en" className="block">
-            {question.instruction}
-          </span>
-          <span className="block text-muted">{question.instructionTranslation}</span>
-          <span lang="en" className="mt-4 block text-xl font-semibold">
-            {question.stem.replace("___", "_____")}
-          </span>
-        </legend>
-
-        {options ? (
-          <div className="mt-5 grid gap-3">
-            {options.map(({ code, text }) => (
-              <label
-                key={code}
-                className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-muted bg-white px-4 py-3 text-lg has-checked:border-brand has-checked:bg-brand/5 has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-brand has-disabled:cursor-default"
-              >
-                <input
-                  type="radio"
-                  name={itemKey}
-                  value={code}
-                  checked={response === code}
-                  onChange={() => setResponse(code)}
-                  className="size-5 shrink-0 accent-brand"
-                />
-                <span lang="en">{text}</span>
-              </label>
-            ))}
-          </div>
-        ) : (
-          <label className="mt-5 block">
-            <span className="font-semibold">{player.yourAnswer}</span>
-            <input
-              type="text"
-              lang="en"
-              value={response}
-              onChange={(event) => setResponse(event.target.value)}
-              maxLength={200}
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              className={`${field} mt-1`}
-            />
-          </label>
-        )}
+        <AnswerField question={question} response={response} onChange={setResponse} />
       </fieldset>
 
       {error ? (

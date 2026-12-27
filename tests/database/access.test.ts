@@ -24,6 +24,7 @@ const callable = {
     [
       "complete_onboarding",
       "complete_session",
+      "get_assessments",
       "get_attempt_result",
       "save_answer",
       "save_position",

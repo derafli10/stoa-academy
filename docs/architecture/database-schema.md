@@ -179,10 +179,11 @@ Granted to `authenticated` only.
 | `save_position(session_progress_id, block_key)` | Saves the last position |
 | `submit_activity(request_id, session_progress_id, item_version_id, response)` | Scores, stores the response, updates MIE and returns the rationale and whether the mistake was saved for review |
 | `complete_session(request_id, session_progress_id, reflection_note)` | Completes the run when its required questions are answered; writing does not block it, because the text may stay on the device |
+| `get_assessments(unit_code)` | Returns the forms of a unit with the learner's status, score, number of scorable questions and, for a waiting form, its opening time. A started form keeps its own version |
 | `start_attempt(form_id)` | Checks availability, creates or resumes the attempt and returns its questions without keys |
 | `save_answer(attempt_id, item_version_id, response)` | Saves an answer without revealing whether it is correct |
-| `submit_attempt(request_id, attempt_id)` | Scores the whole attempt once, updates MIE and returns results and rationales |
-| `get_attempt_result(attempt_id)` | Returns the results and rationales of a completed attempt again |
+| `submit_attempt(request_id, attempt_id)` | Scores the whole attempt once, updates MIE and returns the questions with results and rationales |
+| `get_attempt_result(attempt_id)` | Returns the same result of a completed attempt again |
 | `start_review(mistake_id)` | Picks an equivalent item and returns it without its key |
 | `submit_review(request_id, review_id, response)` | Scores the review and moves the original record |
 | `submit_writing(request_id, session_progress_id, item_version_id, body)` | Requires consent; stores the text with an expiry date |
@@ -233,6 +234,8 @@ Every learner function first locks the caller's profile row, so one learner's wr
 | Early practice, right or wrong | Unchanged | Unchanged | Unchanged |
 
 **Choosing a review item:** same error pattern, `review` kind and `published` status. Items already used for this mistake or open in another review are skipped. If none remain, the least recently seen item is used and marked as a repeat.
+
+**Unit Assessment pages:** the form shows one section per domain and text, has no time limit and saves every answer as it is given. Opening the page never starts an attempt. The result shows a score per domain; a domain without evidence is shown as not assessed, never as zero. Questions without a recording are not shown. The app refuses a form with a scorable recording until audio storage and playback are designed.
 
 **Review page:** the app reads the learner's open rows from `mistake_log` directly, because the access rules already limit them to the owner. It offers only due mistakes. `submit_review` decides again whether a review counts.
 

@@ -4,6 +4,10 @@ import { formatDay, nextSession, type Reviews, type SessionSummary } from "@/lea
 import { hasDueReview } from "@/learning/reviews";
 import { id } from "@/messages/id";
 
+const cardButton =
+  "mt-6 inline-flex min-h-12 items-center rounded-lg bg-sun px-5 py-2 font-semibold text-ink " +
+  "hover:bg-sun/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white";
+
 type Props = Readonly<{
   sessions: readonly SessionSummary[];
   unitHref: string;
@@ -11,9 +15,11 @@ type Props = Readonly<{
   timeZone?: string;
   /** Missing in the sample, which has no review page. */
   reviewHref?: string;
+  /** Set when the sessions are done and the Unit Assessment is the next step. */
+  assessmentHref?: string | undefined;
 }>;
 
-export function DashboardView({ sessions, unitHref, reviews, timeZone, reviewHref }: Props) {
+export function DashboardView({ sessions, unitHref, reviews, timeZone, reviewHref, assessmentHref }: Props) {
   const { learn } = id;
   const next = nextSession(sessions);
   const isDue = hasDueReview(reviews.nextAt);
@@ -35,7 +41,7 @@ export function DashboardView({ sessions, unitHref, reviews, timeZone, reviewHre
             </p>
             <Link
               href={`${unitHref}/${next.number}`}
-              className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-sun px-5 py-2 font-semibold text-ink hover:bg-sun/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className={cardButton}
             >
               {next.status === "in_progress" ? learn.resume : learn.start}
             </Link>
@@ -43,7 +49,12 @@ export function DashboardView({ sessions, unitHref, reviews, timeZone, reviewHre
         ) : (
           <>
             <p className="mt-2 text-2xl font-bold">{learn.allDone}</p>
-            <p className="mt-1">{learn.allDoneHint}</p>
+            <p className="mt-1">{assessmentHref ? learn.assessmentNext : learn.allDoneHint}</p>
+            {assessmentHref ? (
+              <Link href={assessmentHref} className={cardButton}>
+                {learn.assessmentOpen}
+              </Link>
+            ) : null}
           </>
         )}
       </section>

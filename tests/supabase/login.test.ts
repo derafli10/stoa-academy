@@ -21,6 +21,7 @@ describe("a visitor who is not signed in", () => {
     "/belajar",
     "/belajar/ulang",
     "/belajar/P1-U099",
+    "/belajar/P1-U099/tes/a",
     "/belajar/P1-U099/1",
   ])("is sent from %s to the login page", async (path) => {
     expect(await new Visitor().open(path)).toMatchObject({ status: 307, location: at("/masuk") });

@@ -27,6 +27,9 @@ export default async function DashboardPage() {
           reviews={reviews}
           timeZone={timezone}
           reviewHref="/belajar/ulang"
+          assessmentHref={
+            current.status === "completed" ? undefined : `/belajar/${current.unitCode}#assessment`
+          }
         />
       ) : (
         <>
