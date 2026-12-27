@@ -30,7 +30,7 @@ Hubungkan proyek. Ganti `REF` dengan 20 huruf di alamat dashboard proyek:
 pnpm exec supabase link REF
 ```
 
-Lihat dulu apa yang akan dipasang. Seharusnya ada delapan migrasi:
+Lihat dulu apa yang akan dipasang. Seharusnya ada sembilan migrasi:
 
 ```powershell
 pnpm exec supabase db push --remote --dry-run
@@ -40,6 +40,18 @@ Pasang ke proyek pengembangan:
 
 ```powershell
 pnpm exec supabase db push --remote
+```
+
+Periksa jadwal pembersihan harian. Buka **SQL Editor** dan jalankan:
+
+```sql
+select jobname, schedule, active from cron.job;
+```
+
+Seharusnya ada satu baris `purge-expired` yang aktif. Keesokan harinya, pastikan jadwal itu benar-benar berjalan. Kolom `status` harus berisi `succeeded`:
+
+```sql
+select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;
 ```
 
 Jangan jalankan `supabase config push`. Berkas `supabase/config.jsonc` menyalakan login email untuk uji otomatis, dan itu tidak boleh aktif di proyek online.
@@ -88,6 +100,7 @@ Buka `http://localhost:3000/masuk`, lalu periksa:
 - [ ] Tanpa centang usia, data tidak tersimpan.
 - [ ] Setelah disimpan, halaman belajar terbuka dan halaman **Akun** menampilkan nama panggilan.
 - [ ] Setelah keluar, membuka `/akun` kembali ke halaman login.
+- [ ] **Hapus akun** di halaman Akun menolak kata selain HAPUS. Setelah dihapus, login lagi membuka halaman **Sebelum mulai** sebagai akun baru.
 - [ ] Menekan batal di Google kembali ke halaman login dengan pesan yang jelas.
 
 ## 7. Isi materi contoh
@@ -124,6 +137,7 @@ Buka **SQL Editor** di dashboard proyek pengembangan, tempel, lalu jalankan. Set
 
 - Buat proyek Supabase dan client Google terpisah untuk pilot, dengan alamat situs yang sebenarnya.
 - Siapkan halaman kebijakan privasi dan ketentuan layanan, lalu selesaikan verifikasi merek di Google.
-- Siapkan penghapusan akun. Akun yang berhenti sebelum konfirmasi usia juga harus dihapus berkala.
+- Pastikan pembersihan harian berjalan di proyek pilot, seperti di langkah 2.
+- Tulis dan uji cara memulihkan salinan cadangan. Setelah pemulihan, jalankan lagi `erase_user` untuk setiap akun di `erasure_log` terbaru.
 
 Sumber: [login Google di Supabase](https://supabase.com/docs/guides/auth/social-login/auth-google), [alamat redirect](https://supabase.com/docs/guides/auth/redirect-urls), [keamanan Data API](https://supabase.com/docs/guides/api/securing-your-api).

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAccount } from "@/auth/server";
-import { primaryButton } from "@/components/styles";
+import { primaryButton, textButton } from "@/components/styles";
 import { id } from "@/messages/id";
 import { SignOutButton } from "../sign-out-button";
 
@@ -20,6 +20,9 @@ export default async function AccountPage() {
         {text.learn}
       </Link>
       <SignOutButton />
+      <Link href="/akun/hapus" className={`${textButton} mt-2 inline-block`}>
+        {id.deletion.heading}
+      </Link>
     </>
   );
 }

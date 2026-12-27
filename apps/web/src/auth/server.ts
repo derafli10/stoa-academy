@@ -66,3 +66,10 @@ export async function requireAccount<Status extends "needs_onboarding" | "ready"
   if (account.status === "needs_onboarding") redirect("/persiapan");
   redirect("/masuk");
 }
+
+/** For pages that also serve accounts without onboarding. */
+export async function requireSignedIn() {
+  const account = await getAccount();
+  if (account.status === "ready" || account.status === "needs_onboarding") return account;
+  redirect("/masuk");
+}

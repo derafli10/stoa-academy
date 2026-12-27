@@ -4,6 +4,7 @@ const button =
   "disabled:cursor-not-allowed disabled:opacity-60";
 
 export const primaryButton = `${button} bg-brand text-white hover:bg-brand/90`;
+export const dangerButton = `${button} bg-miss text-white hover:bg-miss/90`;
 export const secondaryButton = `${button} border border-brand text-brand hover:bg-brand/5`;
 export const textButton =
   "cursor-pointer rounded py-2 text-brand underline underline-offset-4 " +

@@ -1,8 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { parseOnboarding } from "./rules";
-import { createClient, getAuthConfig, requireAccount } from "./server";
+import { isDeletionConfirmed, parseOnboarding } from "./rules";
+import { createClient, getAuthConfig, requireAccount, requireSignedIn } from "./server";
 
 export async function startGoogleLogin() {
   const config = getAuthConfig();
@@ -53,4 +54,27 @@ export async function signOut() {
   // Only this device. Other devices stay signed in.
   await supabase.auth.signOut({ scope: "local" });
   redirect("/masuk?info=signed_out");
+}
+
+export type DeletionError = "confirmation" | "failed";
+
+export async function deleteAccount(
+  _previous: DeletionError | null,
+  form: FormData,
+): Promise<DeletionError> {
+  await requireSignedIn();
+  if (!isDeletionConfirmed(form.get("confirmation"))) return "confirmation";
+
+  const config = getAuthConfig();
+  if (!config) redirect("/masuk");
+  const supabase = await createClient(config);
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) {
+    console.error("Account deletion failed", { code: error.code });
+    return "failed";
+  }
+  // The sessions are gone with the account, so only this browser's cookies are left.
+  const store = await cookies();
+  for (const { name } of store.getAll()) if (name.startsWith("sb-")) store.delete(name);
+  redirect("/masuk?info=deleted");
 }

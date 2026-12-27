@@ -1,6 +1,6 @@
 # Database schema specification
 
-- Status: Approved design. Migration steps 1 to 6 of section 14 are written and tested locally with PGlite. They have not been applied to a Supabase project.
+- Status: Approved design. Migration steps 1 to 6 of section 14 are written and tested locally with PGlite, and so is the account deletion and clean-up part of step 7. They have not been applied to a Supabase project.
 - Date: 2026-12-26
 - Scope: MVP vertical slice P1-U001
 - Based on: Technical PRD v1.0 and ADR-0002 to ADR-0007
@@ -188,6 +188,7 @@ Granted to `authenticated` only.
 | `submit_review(request_id, review_id, response)` | Scores the review and moves the original record |
 | `submit_writing(request_id, session_progress_id, item_version_id, body)` | Requires consent; stores the text with an expiry date |
 | `delete_writing(submission_id)` | Deletes the text, feedback and any calibration copy at once |
+| `delete_my_account()` | Deletes the caller's own account at once, also before onboarding. It takes no user ID |
 | `export_my_data()` | Returns the learner's records; writing is included only on explicit request |
 
 **Session payload.** `get_session` returns the published payload as it is. `sessionPayloadSchema` in `apps/web/src/learning/lesson-data.ts` defines its form: title, focus, minutes, objective and blocks. Quiz and writing blocks name an item key, so question texts live only in item versions. `content/sample/bundle.json` is a complete invented example.
@@ -200,8 +201,8 @@ Granted to `service_role` only.
 | `begin_evaluation(submission_id)` | Checks consent and quotas under a lock, then returns the text without identity data |
 | `save_evaluation(...)` | Saves learner feedback and the internal rating in one transaction |
 | `publish_content(bundle, actor_id)` | Publishes a bundle in one transaction and retires the previous versions; repeating the same bundle changes nothing |
-| `purge_expired()` | Deletes expired text, old idempotency rows and audit entries older than one year |
-| `erase_user(user_id)` | Logs the erasure, revokes sessions, then deletes the account and its rows |
+| `purge_expired()` | Deletes old idempotency rows, audit entries older than one year and unfinished accounts, and returns the counts. Expired text is added with the writing tables |
+| `erase_user(user_id)` | Logs the erasure and deletes the account; its rows and sign-in sessions go with it in the same transaction. Returns whether the account existed |
 | `set_role(...)`, `assign_sample(...)` | Changes access and writes to the audit log |
 
 Raters use two further functions, `get_assigned_samples()` and `submit_rating(...)`. Both check the `calibration_rater` role and the assignment.
@@ -314,13 +315,16 @@ Other indexes are added only after checking real query plans.
 | Calibration copies | Until calibration ends or consent is withdrawn |
 | Idempotency rows | 7 days (proposed) |
 | Audit log | 1 year |
+| Accounts that never finished onboarding | 7 days after the last sign-in (proposed); accounts with a role are kept |
+| Erasure log | Not decided. It holds only the account ID and two times |
 | Learner audio | Not stored in the MVP |
 
-- `purge_expired()` runs daily. Supabase Cron is the preferred scheduler. Its availability on the Free plan must be confirmed.
+- `purge_expired()` runs daily at 18:23 UTC with Supabase Cron. The migration schedules it when `pg_cron` is available. The Supabase documentation names no plan limit (checked 2026-12-27), but a real run on the Free plan must still be confirmed.
 - A paused Free project may miss its purge. Expired text is therefore also blocked by the access rule and purged when the project resumes.
 - Manual backups exclude `writing_submission_bodies` and `calibration_samples`. Otherwise a backup would keep text beyond its deletion date.
 - After a restore, `erase_user` runs again for every entry in the latest `erasure_log`, which is exported separately.
-- A deleted account can keep a valid access token until it expires. Sessions are revoked first, and token lifetime is kept short.
+- A deleted account can keep a valid access token until it expires. Its sessions are deleted with it, so the token cannot be renewed. Until then (at most one hour) the token finds no rows and cannot create a profile.
+- Writing drafts live only on the learner's devices. Deleting the account removes them from the device used, not from others.
 
 ## 10. Test list
 
@@ -410,7 +414,7 @@ Database tests run the real migrations in PGlite through Vitest, in transactions
 | PRV-06 | Internal ratings are absent from every learner response |
 | PRV-07 | An evaluation changes no outcome, attempt or MIE record |
 | PRV-08 | Deleting a submission removes its text, feedback and calibration copy |
-| PRV-09 | The purge removes only expired text, expired idempotency rows and audit entries older than one year |
+| PRV-09 | The purge removes only expired text, expired idempotency rows, audit entries older than one year and unfinished accounts |
 | PRV-10 | Deleting an account leaves no learner row except the erasure entry |
 | PRV-11 | A restored backup contains no writing and no erased account after clean-up |
 | PRV-12 | Logs, audit rows and idempotency results contain no learner text |
@@ -428,7 +432,7 @@ Database tests run the real migrations in PGlite through Vitest, in transactions
 | FR-009 to FR-011 | `mistake_log`, `mistake_reviews`, functions |
 | FR-012 | Writing feedback under ADR-0003; Speaking is not modelled yet |
 | FR-014, FR-015 | Publishing, roles and audit log |
-| FR-018 | `export_my_data`, `delete_writing`, `erase_user` |
+| FR-018 | `export_my_data`, `delete_writing`, `delete_my_account`, `erase_user` |
 | FR-016, FR-017 | Deferred, see below |
 
 FR-013 needs no database storage.

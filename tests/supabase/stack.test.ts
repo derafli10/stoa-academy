@@ -150,3 +150,23 @@ describe("simultaneous requests", () => {
     expect((await ana.get("mistake_log?select=review_stage")).body).toEqual([{ review_stage: 2 }]);
   });
 });
+
+describe("scheduled clean-up", () => {
+  it("runs once a day", async () => {
+    const { rows } = await owner.query(
+      "select schedule, command, active from cron.job where jobname = 'purge-expired'",
+    );
+    expect(rows).toEqual([
+      { schedule: "23 18 * * *", command: "select private.purge_expired()", active: true },
+    ]);
+  });
+
+  it("deletes the sign-in sessions with the account", async () => {
+    const { id, learner } = await signUpLearner();
+    const sessions = async () =>
+      (await owner.query("select 1 from auth.sessions where user_id = $1", [id])).rows.length;
+    expect(await sessions()).toBe(1);
+    await learner.call("delete_my_account", {});
+    expect(await sessions()).toBe(0);
+  });
+});

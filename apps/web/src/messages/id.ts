@@ -29,6 +29,7 @@ export const id = {
       cancelled: "Kamu membatalkan login. Kamu bisa mencobanya lagi kapan saja.",
       failed: "Login belum berhasil. Coba sekali lagi.",
       signed_out: "Kamu sudah keluar di perangkat ini.",
+      deleted: "Akunmu sudah dihapus, termasuk progres dan jawabanmu.",
     },
     inAppHeading: "Buka di Chrome atau Safari",
     inAppHint:
@@ -49,6 +50,7 @@ export const id = {
       "Nama panggilan dan zona waktu",
       "Progres, jawaban latihan, dan kesalahan yang perlu diulang",
     ],
+    unfinished: "Akun yang belum selesai disiapkan akan dihapus otomatis setelah 7 hari tanpa login.",
     finish: "Simpan dan lanjut",
     saving: "Menyimpan…",
     errors: {
@@ -68,6 +70,31 @@ export const id = {
     errorHeading: "Ada gangguan",
     errorHint: "Halaman ini belum bisa dimuat. Coba sebentar lagi.",
     tryAgain: "Coba lagi",
+  },
+  deletion: {
+    heading: "Hapus akun",
+    intro: "Penghapusan berlaku saat itu juga dan tidak bisa dibatalkan.",
+    removedHeading: "Yang dihapus",
+    removed: [
+      "Nama, alamat email, dan foto profil dari akun Google",
+      "Nama panggilan dan zona waktu",
+      "Progres, jawaban, hasil tes, dan daftar kesalahan",
+      "Tulisan yang tersimpan di perangkat ini",
+    ],
+    keptHeading: "Yang tidak ikut dihapus",
+    kept: [
+      "Nomor akun dan waktu penghapusan, tanpa nama atau email. Kami memakainya untuk memastikan akunmu tidak muncul lagi dari salinan cadangan.",
+      "Tulisan yang tersimpan di perangkat lain",
+      "Akun Google milikmu",
+    ],
+    confirmLabel: "Ketik HAPUS untuk melanjutkan",
+    confirm: "Hapus akun selamanya",
+    deleting: "Menghapus…",
+    cancel: "Batal, simpan akunku",
+    errors: {
+      confirmation: "Ketik HAPUS di kolom ini untuk menghapus akunmu.",
+      failed: "Akunmu belum terhapus. Coba sekali lagi.",
+    },
   },
   learn: {
     demo: "Mode contoh. Progres hanya tersimpan di perangkat ini.",

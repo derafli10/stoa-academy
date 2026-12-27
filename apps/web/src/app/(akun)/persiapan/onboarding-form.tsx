@@ -56,6 +56,7 @@ export function OnboardingForm() {
           <li key={line}>{line}</li>
         ))}
       </ul>
+      <p className="mt-3 text-muted">{onboarding.unfinished}</p>
 
       {error ? (
         <p role="alert" className="mt-6 font-semibold text-miss">

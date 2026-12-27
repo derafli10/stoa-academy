@@ -8,6 +8,7 @@ import {
   submitAnswer,
 } from "@/learning/account-actions";
 import { answerTexts, finishPosition, type Lesson } from "@/learning/lesson-data";
+import { draftKey } from "@/learning/drafts";
 import { useDrafts } from "@/learning/local-store";
 import { saveDraft, type SavedSession } from "@/learning/progress";
 import { valueOf } from "@/learning/refusals";
@@ -40,8 +41,7 @@ export function AccountPlayer({ lesson: opened, unitCode, learnerId }: Props) {
     if (!run) throw new Error("The session is not open");
     return run.id;
   };
-  // Several people may share a device, so drafts belong to one learner.
-  const draftKey = (blockKey: string) => `${learnerId}/${sessionId}/${blockKey}`;
+  const ownKey = (blockKey: string) => draftKey(learnerId, sessionId, blockKey);
 
   const controls: PlayerControls = {
     unitHref: `/belajar/${unitCode}`,
@@ -92,9 +92,9 @@ export function AccountPlayer({ lesson: opened, unitCode, learnerId }: Props) {
       request.clear();
       change(() => ({ status: "completed", reflection }));
     },
-    draft: (blockKey) => drafts?.[draftKey(blockKey)] ?? "",
+    draft: (blockKey) => drafts?.[ownKey(blockKey)] ?? "",
     saveDraft: (blockKey, text) =>
-      updateDrafts((current) => saveDraft(current, draftKey(blockKey), text)),
+      updateDrafts((current) => saveDraft(current, ownKey(blockKey), text)),
   };
   return <SessionPlayer session={session} hasNext={hasNext} controls={controls} />;
 }

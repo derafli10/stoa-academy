@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { apiUrl, createAccount } from "./stack";
+import { anonymous, apiUrl, createAccount, signUpLearner } from "./stack";
 import { siteUrl, startWebApp, Visitor } from "./web-app";
 
 let app: ChildProcess;
@@ -17,6 +17,7 @@ const session = ({ cookies }: Visitor) => [...cookies.keys()].filter((name) => n
 describe("a visitor who is not signed in", () => {
   it.each([
     "/akun",
+    "/akun/hapus",
     "/persiapan",
     "/belajar",
     "/belajar/ulang",
@@ -115,5 +116,41 @@ describe("a new learner", () => {
     expect(left.location).toMatch(/\/masuk\?info=signed_out$/);
     expect(session(visitor)).toEqual([]);
     expect(await visitor.open("/akun")).toMatchObject({ location: at("/masuk") });
+  });
+});
+
+describe("deleting an account", () => {
+  const button = "Hapus akun selamanya";
+
+  it("needs the word, then removes the account and signs the learner out", async () => {
+    const visitor = new Visitor();
+    const { id, email, password, learner } = await signUpLearner();
+    await visitor.signIn(email, password);
+    const refused = await visitor.submit("/akun/hapus", button, { confirmation: "ya" });
+    expect(refused.text).toContain("Ketik HAPUS");
+    expect((await visitor.open("/akun")).status).toBe(200);
+
+    const deleted = await visitor.submit("/akun/hapus", button, { confirmation: "hapus" });
+    expect(deleted).toMatchObject({ status: 303, location: at("/masuk?info=deleted") });
+    expect(session(visitor)).toEqual([]);
+    expect((await visitor.open("/masuk?info=deleted")).text).toContain("Akunmu sudah dihapus");
+
+    // The old access token is still valid for a while, but opens nothing.
+    expect((await learner.get(`profiles?user_id=eq.${id}`)).body).toEqual([]);
+    await expect(new Visitor().signIn(email, password)).rejects.toThrow();
+  });
+
+  it("is possible before onboarding", async () => {
+    const visitor = new Visitor();
+    const { email, password } = await createAccount();
+    await visitor.signIn(email, password);
+    expect((await visitor.open("/persiapan")).text).toContain("/akun/hapus");
+    const deleted = await visitor.submit("/akun/hapus", button, { confirmation: "HAPUS" });
+    expect(deleted.location).toMatch(/info=deleted$/);
+    await expect(new Visitor().signIn(email, password)).rejects.toThrow();
+  });
+
+  it("is refused to anyone who is not signed in", async () => {
+    expect((await anonymous.rpc("delete_my_account", {})).status).toBeGreaterThanOrEqual(400);
   });
 });
