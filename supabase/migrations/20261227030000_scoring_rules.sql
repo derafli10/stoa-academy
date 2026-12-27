@@ -60,7 +60,7 @@ create type private.mistake_state as (
 create function private.record_error(p_state private.mistake_state, p_now timestamptz)
 returns private.mistake_state
 language sql
-immutable
+stable
 set search_path = ''
 as $$
   select 1, coalesce((p_state).wrong_count, 0) + 1, p_now + interval '24 hours',
@@ -73,7 +73,7 @@ create function private.apply_review(
 )
 returns private.mistake_state
 language plpgsql
-immutable
+stable
 set search_path = ''
 as $$
 begin
