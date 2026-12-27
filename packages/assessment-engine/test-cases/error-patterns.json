@@ -1,0 +1,219 @@
+[
+  {
+    "name": "mapped wrong option",
+    "item": {
+      "domain": "GRA",
+      "key": {
+        "type": "choice",
+        "correctOption": "b",
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "a": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": "a",
+    "expected": {
+      "conceptKey": "grammar.tense.present_simple.affirmative",
+      "errorCode": "verb_form_missing_s"
+    }
+  },
+  {
+    "name": "wrong option without a clear cause",
+    "item": {
+      "domain": "GRA",
+      "key": {
+        "type": "choice",
+        "correctOption": "b",
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "a": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": "c",
+    "expected": null
+  },
+  {
+    "name": "correct option",
+    "item": {
+      "domain": "GRA",
+      "key": {
+        "type": "choice",
+        "correctOption": "b",
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "a": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": "b",
+    "expected": null
+  },
+  {
+    "name": "no response",
+    "item": {
+      "domain": "GRA",
+      "key": {
+        "type": "choice",
+        "correctOption": "b",
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "a": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": null,
+    "expected": null
+  },
+  {
+    "name": "empty response",
+    "item": {
+      "domain": "GRA",
+      "key": {
+        "type": "choice",
+        "correctOption": "b",
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "a": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": "",
+    "expected": null
+  },
+  {
+    "name": "typed answer is normalised",
+    "item": {
+      "domain": "GRA",
+      "key": {
+        "type": "text",
+        "acceptedAnswers": [
+          "goes"
+        ],
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "go": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": " Go ",
+    "expected": {
+      "conceptKey": "grammar.tense.present_simple.affirmative",
+      "errorCode": "verb_form_missing_s"
+    }
+  },
+  {
+    "name": "LIS never creates a mistake",
+    "item": {
+      "domain": "LIS",
+      "key": {
+        "type": "choice",
+        "correctOption": "b",
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "a": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": "a",
+    "expected": null
+  },
+  {
+    "name": "REA never creates a mistake",
+    "item": {
+      "domain": "REA",
+      "key": {
+        "type": "choice",
+        "correctOption": "b",
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "a": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": "a",
+    "expected": null
+  },
+  {
+    "name": "VOC never creates a mistake",
+    "item": {
+      "domain": "VOC",
+      "key": {
+        "type": "choice",
+        "correctOption": "b",
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "a": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": "a",
+    "expected": null
+  },
+  {
+    "name": "WRI never creates a mistake",
+    "item": {
+      "domain": "WRI",
+      "key": {
+        "type": "choice",
+        "correctOption": "b",
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "a": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": "a",
+    "expected": null
+  },
+  {
+    "name": "SPK never creates a mistake",
+    "item": {
+      "domain": "SPK",
+      "key": {
+        "type": "choice",
+        "correctOption": "b",
+        "maxPoints": 1
+      },
+      "errorMap": {
+        "a": {
+          "conceptKey": "grammar.tense.present_simple.affirmative",
+          "errorCode": "verb_form_missing_s"
+        }
+      }
+    },
+    "response": "a",
+    "expected": null
+  }
+]

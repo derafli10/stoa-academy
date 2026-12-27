@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fbfaf6;
+  --color-ink: #1d2a30;
+  --color-muted: #52626a;
+  --color-line: #d5dbd8;
+  --color-brand: #0c6157;
+  --color-sun: #f2b84b;
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
+}

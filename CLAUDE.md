@@ -5,32 +5,45 @@ Build an affordable, high-quality, mobile-friendly IELTS Academic learning platf
 
 ## Read first
 - `docs/PROJECT_BASELINE.md`
-- `docs/decisions/ADR-0001-technical-baseline.md`
+- All ADRs in `docs/decisions/`. Accepted ADRs override the PRDs where they differ.
+- `docs/prd/technical-prd.docx` (Technical PRD v1.0, the only technical source of truth; V3.1 is archival)
+- `docs/architecture/database-schema.md` before any schema or data-access work.
 - Relevant approved PRD, curriculum, content, and assessment documents under `docs/`.
 If a referenced source is missing, ask for it. Do not invent requirements from a filename or summary.
 
 ## Product scope
 - IELTS Academic is the initial scope. General Training is a separate future extension.
-- Four phases: P1 Foundation A2–A2+; P2 Transition B1; P3 IELTS Core B2; P4 Advanced/academic specialization.
+- Four phases: P1 Foundation A2–A2+; P2 Transition B1; P3 IELTS Core B2; P4 Advanced enrichment (C1 is an aspiration, not a gate).
 - Domains: Listening, Reading, Writing, Speaking, Grammar, Vocabulary.
-- Learner flow: Dashboard → Phase → Unit overview → Session Player → Result → Next session / due review.
+- MVP scope: the P1-U001 vertical slice only. XP, streaks, subscriptions, phase gates and Speaking storage are deferred (ADR-0007).
+- Learner flow: Dashboard → Phase → Unit overview → Session Player → Session result → Unit Assessment → Result → Review queue.
 - Current curriculum baseline: 48 canonical learning outcomes.
-- Content ID: `STOA-P{PHASE}-U{UNIT:03d}-S{SESSION:02d}-{TYPE}-{SEQ:03d}`.
+- Content ID: `STOA-P{PHASE}-U{UNIT:03d}-S{SESSION:02d}-{TYPE}-{SEQ:03d}`. Assessment and review item formats are in ADR-0005.
+- Interface language is staged by phase; P1 uses Indonesian menus and simple English instructions with translation (ADR-0006).
 
 ## Technical baseline
 - Next.js App Router + TypeScript + Tailwind CSS.
-- Supabase Postgres + Auth + Row Level Security.
+- Supabase Postgres + Auth + Row Level Security. Google is the only MVP login method.
+- Light monorepo with pnpm; layout in ADR-0006.
+- Hosting: Vercel Hobby and Supabase Free (Singapore), non-commercial use only.
+- Development uses its own Supabase project with invented data; database tests run in GitHub Actions. Never connect development or test code to the pilot project (ADR-0006).
 - Enforce authorization server-side and in RLS. Never trust client-supplied `user_id`.
 - Browser speech APIs are progressive enhancements; detect support and provide fallbacks.
-- Do not upload or persist raw learner audio under the current privacy baseline.
-- Keep future AI evaluators behind isolated service interfaces.
+- Do not upload or persist learner audio until the Speaking design and its privacy rules are approved.
+- Learner writing may be sent to the AI provider and stored temporarily only with consent, under the retention rules in ADR-0003.
+- Keep the AI evaluator behind an isolated service interface. Every request must enforce zero data retention and fail safely to the self-checklist.
+- Paid AI models stay off unless the project owner approves them.
 
 ## Assessment and MIE invariants
 - Top-level domains: `grammar`, `vocabulary`, `pronunciation`, `other`.
 - Source types: `auto_keyed`, `self_reported`, `teacher_reviewed`, `ai_pro`.
+- MVP: write MIE records only for mapped, deterministic Grammar items. Other misses stay in assessment evidence.
+- Official scoring runs in the database. `packages/assessment-engine` is the test reference; both must pass its shared `test-cases/`.
+- Map `error_code` per answer option. Reviews use equivalent items, never Form A/B items (ADR-0004).
 - Subtypes belong in `concept_key` / `error_code`; do not add top-level domains without an approved decision.
 - Auto-key only valid objective items with deterministic, versioned answer keys and tested error mappings.
-- Free Writing/Speaking and ambiguous responses need teacher review or a validated evaluator with provenance, rubric/model version, confidence, and limitations.
+- Automated Writing/Speaking output is feedback only. It must not show a rating, set learning-outcome status, report an IELTS band or write to `mistake_log`. These outcomes stay NR until the evaluator is validated against human ratings.
+- Store provenance for every evaluation: rubric, model and prompt versions, confidence, and limitations.
 - Never infer learner errors solely from uncertain ASR/transcription.
 - Validate authenticated identity, ownership, item/form version, and idempotency server-side before writing `mistake_log`.
 - Preserve evidence fields: item key, learning outcome, domain, concept key, error code, source skill, answer-key version, feedback key.
@@ -38,6 +51,11 @@ If a referenced source is missing, ask for it. Do not invent requirements from a
 
 ## Copyright
 Use the 17 source books for objectives, sequencing, themes, strategies, and task types. Create original Stoa passages, questions, audio, examples, and feedback. Do not copy passages, question sets, answer keys, audio, or distinctive expression into this repository.
+
+## Public repository
+- This repository is public. Never commit new assessment items, distractors, answer keys, rationales, review-pool items or listening scripts here; they belong in the separate private repository (ADR-0002).
+- Use clearly fake items as test fixtures.
+- The Form A/B already published here are exposed. Do not use them for scored assessment.
 
 ## Engineering rules
 1. Inspect existing code and relevant docs before changes.

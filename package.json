@@ -1,0 +1,30 @@
+{
+  "name": "stoa-academy",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @stoa/web dev",
+    "build": "pnpm --filter @stoa/web build",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm -r typecheck && tsc -p tests",
+    "test": "vitest run",
+    "test:supabase": "vitest run --config vitest.supabase.config.ts tests/database && vitest run --config vitest.supabase.config.ts tests/supabase",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@types/node": "^24.19.5",
+    "@types/pg": "8.23.1",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "pg": "8.23.1",
+    "supabase": "3.8.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

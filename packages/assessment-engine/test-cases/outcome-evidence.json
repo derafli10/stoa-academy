@@ -1,0 +1,179 @@
+[
+  {
+    "name": "points are separate for each outcome",
+    "outcomeKeys": [
+      "LO-P1-GRA-01",
+      "LO-P1-REA-01"
+    ],
+    "responses": [
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "answered",
+        "awardedPoints": 1,
+        "maxPoints": 1
+      },
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "answered",
+        "awardedPoints": 0,
+        "maxPoints": 1
+      },
+      {
+        "outcomeKey": "LO-P1-REA-01",
+        "status": "answered",
+        "awardedPoints": 1,
+        "maxPoints": 1
+      }
+    ],
+    "expected": [
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "assessed",
+        "awardedPoints": 1,
+        "maxPoints": 2,
+        "omitted": 0,
+        "invalid": 0,
+        "notScorable": 0
+      },
+      {
+        "outcomeKey": "LO-P1-REA-01",
+        "status": "assessed",
+        "awardedPoints": 1,
+        "maxPoints": 1,
+        "omitted": 0,
+        "invalid": 0,
+        "notScorable": 0
+      }
+    ]
+  },
+  {
+    "name": "outcome without responses is NR, not zero",
+    "outcomeKeys": [
+      "LO-P1-SPK-02"
+    ],
+    "responses": [],
+    "expected": [
+      {
+        "outcomeKey": "LO-P1-SPK-02",
+        "status": "NR",
+        "awardedPoints": null,
+        "maxPoints": null,
+        "omitted": 0,
+        "invalid": 0,
+        "notScorable": 0
+      }
+    ]
+  },
+  {
+    "name": "all answers wrong is assessed with zero points",
+    "outcomeKeys": [
+      "LO-P1-GRA-01"
+    ],
+    "responses": [
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "answered",
+        "awardedPoints": 0,
+        "maxPoints": 1
+      }
+    ],
+    "expected": [
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "assessed",
+        "awardedPoints": 0,
+        "maxPoints": 1,
+        "omitted": 0,
+        "invalid": 0,
+        "notScorable": 0
+      }
+    ]
+  },
+  {
+    "name": "unscorable listening is NR",
+    "outcomeKeys": [
+      "LO-P1-LIS-01"
+    ],
+    "responses": [
+      {
+        "outcomeKey": "LO-P1-LIS-01",
+        "status": "not_scorable",
+        "awardedPoints": 0,
+        "maxPoints": 1
+      }
+    ],
+    "expected": [
+      {
+        "outcomeKey": "LO-P1-LIS-01",
+        "status": "NR",
+        "awardedPoints": null,
+        "maxPoints": null,
+        "omitted": 0,
+        "invalid": 0,
+        "notScorable": 1
+      }
+    ]
+  },
+  {
+    "name": "omitted items count in the total, invalid items do not",
+    "outcomeKeys": [
+      "LO-P1-GRA-01"
+    ],
+    "responses": [
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "answered",
+        "awardedPoints": 1,
+        "maxPoints": 1
+      },
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "omitted",
+        "awardedPoints": 0,
+        "maxPoints": 1
+      },
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "invalid",
+        "awardedPoints": 0,
+        "maxPoints": 1
+      }
+    ],
+    "expected": [
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "assessed",
+        "awardedPoints": 1,
+        "maxPoints": 2,
+        "omitted": 1,
+        "invalid": 1,
+        "notScorable": 0
+      }
+    ]
+  },
+  {
+    "name": "everything omitted is NR",
+    "outcomeKeys": [
+      "LO-P1-GRA-01"
+    ],
+    "responses": [
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "omitted",
+        "awardedPoints": 0,
+        "maxPoints": 1
+      }
+    ],
+    "expected": [
+      {
+        "outcomeKey": "LO-P1-GRA-01",
+        "status": "NR",
+        "awardedPoints": null,
+        "maxPoints": null,
+        "omitted": 1,
+        "invalid": 0,
+        "notScorable": 0
+      }
+    ]
+  }
+]
