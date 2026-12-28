@@ -15,6 +15,14 @@ const at = (path: string) => expect.stringMatching(new RegExp(`${path.replace("?
 const session = ({ cookies }: Visitor) => [...cookies.keys()].filter((name) => name.includes("auth-token"));
 
 describe("a visitor who is not signed in", () => {
+  it.each(["/", "/masuk"])("finds the privacy policy and the terms on %s", async (path) => {
+    const { text } = await new Visitor().open(path);
+    for (const page of ["/privasi", "/ketentuan"]) {
+      expect(text).toContain(`href="${page}"`);
+      expect((await new Visitor().open(page)).status).toBe(200);
+    }
+  });
+
   it.each([
     "/akun",
     "/akun/hapus",
@@ -93,11 +101,14 @@ describe("a new learner", () => {
       displayName: "Ana <b>",
     });
     expect(refused.text).toContain("Centang pernyataan usia");
+    const undecided = await visitor.submit("/persiapan", "Simpan dan lanjut", { isAdult: "on" });
+    expect(undecided.text).toContain("Setujui Ketentuan Layanan");
     expect(await visitor.open("/akun")).toMatchObject({ location: at("/persiapan") });
 
     const saved = await visitor.submit("/persiapan", "Simpan dan lanjut", {
       displayName: "Ana <b>",
       isAdult: "on",
+      acceptsTerms: "on",
       timezone: "Asia/Makassar",
     });
     expect(saved).toMatchObject({ status: 303, location: at("/belajar") });
@@ -131,9 +142,13 @@ describe("deleting an account", () => {
     expect((await visitor.open("/akun")).status).toBe(200);
 
     const deleted = await visitor.submit("/akun/hapus", button, { confirmation: "hapus" });
-    expect(deleted).toMatchObject({ status: 303, location: at("/masuk?info=deleted") });
+    expect(deleted).toMatchObject({ status: 303, location: at("/akun/terhapus") });
     expect(session(visitor)).toEqual([]);
-    expect((await visitor.open("/masuk?info=deleted")).text).toContain("Akunmu sudah dihapus");
+    const receipt = await visitor.open("/akun/terhapus");
+    expect(receipt.text).toContain("Akunmu sudah dihapus");
+    expect(receipt.text).toContain(id);
+    expect(receipt.headers.get("cache-control")).toMatch(/no-store/);
+    expect(await new Visitor().open("/akun/terhapus")).toMatchObject({ location: at("/masuk") });
 
     // The old access token is still valid for a while, but opens nothing.
     expect((await learner.get(`profiles?user_id=eq.${id}`)).body).toEqual([]);
@@ -146,7 +161,7 @@ describe("deleting an account", () => {
     await visitor.signIn(email, password);
     expect((await visitor.open("/persiapan")).text).toContain("/akun/hapus");
     const deleted = await visitor.submit("/akun/hapus", button, { confirmation: "HAPUS" });
-    expect(deleted.location).toMatch(/info=deleted$/);
+    expect(deleted.location).toMatch(/\/akun\/terhapus$/);
     await expect(new Visitor().signIn(email, password)).rejects.toThrow();
   });
 

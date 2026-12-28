@@ -2,7 +2,9 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { isDeletionConfirmed, parseOnboarding } from "./rules";
+import { policyVersion } from "@/legal/version";
+import { receiptCookie, receiptMinutes, writeDeletionReceipt } from "./deletion-receipt";
+import { cookieOptions, defaultTimezone, isDeletionConfirmed, parseOnboarding } from "./rules";
 import { createClient, getAuthConfig, requireAccount, requireSignedIn } from "./server";
 
 export async function startGoogleLogin() {
@@ -21,7 +23,7 @@ export async function startGoogleLogin() {
   redirect(data.url);
 }
 
-export type OnboardingError = "age" | "name" | "save";
+export type OnboardingError = "age" | "terms" | "name" | "save";
 
 export async function finishOnboarding(
   _previous: OnboardingError | null,
@@ -39,6 +41,7 @@ export async function finishOnboarding(
     p_ui_language: "id",
     p_timezone: parsed.value.timezone,
     p_age_confirmed: true,
+    p_policy_version: policyVersion,
   });
   if (error) {
     console.error("Onboarding failed", { code: error.code });
@@ -62,7 +65,7 @@ export async function deleteAccount(
   _previous: DeletionError | null,
   form: FormData,
 ): Promise<DeletionError> {
-  await requireSignedIn();
+  const account = await requireSignedIn();
   if (!isDeletionConfirmed(form.get("confirmation"))) return "confirmation";
 
   const config = getAuthConfig();
@@ -76,5 +79,15 @@ export async function deleteAccount(
   // The sessions are gone with the account, so only this browser's cookies are left.
   const store = await cookies();
   for (const { name } of store.getAll()) if (name.startsWith("sb-")) store.delete(name);
-  redirect("/masuk?info=deleted");
+  const receipt = writeDeletionReceipt({
+    userId: account.userId,
+    deletedAt: new Date().toISOString(),
+    timezone: account.status === "ready" ? account.timezone : defaultTimezone,
+  });
+  store.set(receiptCookie, receipt, {
+    ...cookieOptions(config),
+    path: "/akun/terhapus",
+    maxAge: receiptMinutes * 60,
+  });
+  redirect("/akun/terhapus");
 }

@@ -22,7 +22,7 @@ export function learnerApi(database: TestDatabase, userId: string) {
   return {
     read,
     call,
-    onboard: () => call("complete_onboarding", "Nama Palsu", "id", "Asia/Jakarta", true),
+    onboard: () => call("complete_onboarding", "Nama Palsu", "id", "Asia/Jakarta", true, "1.0"),
     submitActivity: (run: string, item: number, response: string | null, request = randomUUID()) =>
       call("submit_activity", request, run, item, response),
     submitAttempt: (attempt: string, request = randomUUID()) =>

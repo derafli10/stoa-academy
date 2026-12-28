@@ -281,6 +281,7 @@ describe("learner data", () => {
     "assessment_responses",
     "mistake_log",
     "mistake_reviews",
+    "policy_acceptances",
   ];
   beforeEach(async () => {
     await learner.call("set_consent", "ai_feedback", true, "v1");

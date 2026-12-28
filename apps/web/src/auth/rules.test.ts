@@ -55,7 +55,7 @@ describe("in-app browsers", () => {
 });
 
 describe("login notices", () => {
-  it.each(["cancelled", "failed", "signed_out", "deleted"])("accept %s", (notice) => {
+  it.each(["cancelled", "failed", "signed_out"])("accept %s", (notice) => {
     expect(parseLoginNotice(notice)).toBe(notice);
   });
 
@@ -85,14 +85,14 @@ describe("onboarding form", () => {
   };
 
   it("accepts a name, a confirmed age and a time zone", () => {
-    expect(form({ displayName: "  Ana  ", isAdult: "on", timezone: "Asia/Makassar" })).toEqual({
+    expect(form({ displayName: "  Ana  ", isAdult: "on", acceptsTerms: "on", timezone: "Asia/Makassar" })).toEqual({
       ok: true,
       value: { displayName: "Ana", timezone: "Asia/Makassar" },
     });
   });
 
   it("treats the name as optional", () => {
-    expect(form({ displayName: " ", isAdult: "on", timezone: "Asia/Jakarta" })).toMatchObject({
+    expect(form({ displayName: " ", isAdult: "on", acceptsTerms: "on", timezone: "Asia/Jakarta" })).toMatchObject({
       value: { displayName: null },
     });
   });
@@ -102,15 +102,21 @@ describe("onboarding form", () => {
     expect(form({ displayName: "Ana", isAdult: "false" })).toEqual({ ok: false, error: "age" });
   });
 
+  it("requires the terms to be accepted", () => {
+    const rest = { displayName: "Ana", isAdult: "on" };
+    expect(form(rest)).toEqual({ ok: false, error: "terms" });
+    expect(form({ ...rest, acceptsTerms: "true" })).toEqual({ ok: false, error: "terms" });
+  });
+
   it("refuses a name longer than 50 characters", () => {
-    expect(form({ displayName: "x".repeat(51), isAdult: "on" })).toEqual({
+    expect(form({ displayName: "x".repeat(51), isAdult: "on", acceptsTerms: "on" })).toEqual({
       ok: false,
       error: "name",
     });
   });
 
   it.each(["", "Mars/Base", "'; drop table"])("uses Jakarta time for the zone %j", (timezone) => {
-    expect(form({ isAdult: "on", timezone })).toMatchObject({
+    expect(form({ isAdult: "on", acceptsTerms: "on", timezone })).toMatchObject({
       ok: true,
       value: { timezone: "Asia/Jakarta" },
     });
