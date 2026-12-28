@@ -44,9 +44,6 @@ export const id = {
     nameLabel: "Nama panggilan (boleh dikosongkan)",
     nameHelp: "Tidak perlu nama asli.",
     adult: "Aku berusia 18 tahun atau lebih.",
-    terms: "Aku menyetujui Ketentuan Layanan dan sudah membaca Kebijakan Privasi.",
-    termsHelp: "Baca di tab baru:",
-    and: "dan",
     dataHeading: "Yang kami simpan",
     data: [
       "Nama, alamat email, dan foto profil dari akun Google",
@@ -60,10 +57,18 @@ export const id = {
     saving: "Menyimpan…",
     errors: {
       age: "Centang pernyataan usia untuk melanjutkan. Stoa Academy hanya untuk usia 18 tahun ke atas.",
-      terms: "Setujui Ketentuan Layanan untuk melanjutkan. Tanpa itu, akunmu tidak bisa dibuat.",
       name: "Nama panggilan paling panjang 50 karakter.",
       save: "Data belum tersimpan. Coba sekali lagi.",
     },
+  },
+  acceptance: {
+    heading: "Ketentuan diperbarui",
+    intro: "Baca perubahannya, lalu setujui untuk melanjutkan belajar. Progresmu tetap tersimpan.",
+    changesHeading: "Yang berubah",
+    accept: "Setuju dan lanjut",
+    saving: "Menyimpan…",
+    failed: "Persetujuanmu belum tersimpan. Coba sekali lagi.",
+    decline: "Jika tidak setuju, kamu bisa keluar atau menghapus akunmu.",
   },
   account: {
     heading: "Akun",
@@ -116,6 +121,13 @@ export const id = {
   },
   legal: {
     label: "Informasi hukum",
+    accept: "Aku menyetujui Ketentuan Layanan dan sudah membaca Kebijakan Privasi.",
+    readInNewTab: "Baca di tab baru:",
+    and: "dan",
+    errors: {
+      terms: "Setujui Ketentuan Layanan untuk melanjutkan.",
+      changed: "Ketentuan baru saja berubah. Muat ulang halaman ini, lalu baca versi terbarunya.",
+    },
     privacy: "Kebijakan Privasi",
     terms: "Ketentuan Layanan",
   },

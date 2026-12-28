@@ -30,7 +30,7 @@ Hubungkan proyek. Ganti `REF` dengan 20 huruf di alamat dashboard proyek:
 pnpm exec supabase link REF
 ```
 
-Lihat dulu apa yang akan dipasang. Seharusnya ada sepuluh migrasi:
+Lihat dulu apa yang akan dipasang. Seharusnya ada sebelas migrasi:
 
 ```powershell
 pnpm exec supabase db push --remote --dry-run

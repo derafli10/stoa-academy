@@ -84,6 +84,24 @@ describe("profile", () => {
     expect(await learner.read("select 1 from public.profiles")).toEqual([]);
   });
 
+  it("lets a learner accept new terms later, without changing the profile", async () => {
+    await expect(learner.call("accept_policy", "2.0")).rejects.toThrow("onboarding is required");
+    await learner.onboard();
+    await learner.call("accept_policy", "2.0");
+    await learner.call("accept_policy", "2.0");
+    expect(
+      await learner.read("select policy_version from public.policy_acceptances order by 1"),
+    ).toEqual([{ policy_version: "1.0" }, { policy_version: "2.0" }]);
+    expect(await learner.read("select display_name from public.profiles")).toEqual([
+      { display_name: "Nama Palsu" },
+    ]);
+  });
+
+  it.each([null, "", "v 1"])("does not record the later terms version %j", async (version) => {
+    await learner.onboard();
+    await expect(learner.call("accept_policy", version)).rejects.toThrow();
+  });
+
   it("keeps the first onboarding when it is repeated", async () => {
     await learner.onboard();
     await learner.call("complete_onboarding", "Lain", "en", "UTC", true, "1.0");

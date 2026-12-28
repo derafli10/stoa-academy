@@ -9,9 +9,10 @@ import { DeleteForm } from "./delete-form";
 const { deletion: text, meta } = id;
 export const metadata: Metadata = { title: `${text.heading} | ${meta.title}` };
 
+const backTo = { ready: "/akun", needs_acceptance: "/persetujuan", needs_onboarding: "/persiapan" };
+
 export default async function DeleteAccountPage() {
   const account = await requireSignedIn();
-  const isReady = account.status === "ready";
   return (
     <>
       <h1 className="text-3xl font-bold">{text.heading}</h1>
@@ -19,7 +20,7 @@ export default async function DeleteAccountPage() {
       <DataLists />
       <DeleteForm />
       <Link
-        href={isReady ? "/akun" : "/persiapan"}
+        href={backTo[account.status]}
         className={`${textButton} mt-6 inline-block`}
       >
         {text.cancel}

@@ -1,10 +1,10 @@
 # Ketentuan Layanan Stoa Academy
 
-> **DRAF, belum berlaku.** Versi 0.1, 28 Desember 2026. Bagian dalam `[kurung siku]` belum diputuskan.
+> **DRAF, belum berlaku.** Versi 0.2, 28 Desember 2026. Bagian dalam `[kurung siku]` belum diputuskan.
 
 Berlaku mulai: `[TANGGAL]`
 
-Ketentuan ini adalah perjanjian antara kamu dan `[NAMA PENGELOLA]`, pengelola Stoa Academy ("kami"). Kamu menyetujuinya saat menyelesaikan pendaftaran akun. Cara kami memakai datamu dijelaskan terpisah di [Kebijakan Privasi](kebijakan-privasi.md).
+Ketentuan ini adalah perjanjian antara kamu dan Rafliza Ardiansa, pengelola Stoa Academy ("kami"). Kamu menyetujuinya saat menyelesaikan pendaftaran akun. Cara kami memakai datamu dijelaskan terpisah di [Kebijakan Privasi](kebijakan-privasi.md).
 
 ## 1. Tentang layanan
 
@@ -42,7 +42,7 @@ Jawaban, catatan, dan tulisanmu tetap milikmu. Kamu mengizinkan kami menyimpan d
 
 Kami berusaha menjaga layanan tetap berjalan dan materinya benar. Karena masih uji coba, layanan bisa terganggu, berubah, atau berhenti sementara, dan materi bisa mengandung kesalahan. Laporkan kesalahan ke `[EMAIL KONTAK]` supaya bisa kami perbaiki.
 
-Jika kami menutup layanan, kami akan memberi tahu kamu paling lambat `[30 hari]` sebelumnya, supaya kamu sempat meminta salinan datamu.
+Jika kami menutup layanan, kami akan memberi tahu kamu paling lambat 14 hari sebelumnya, supaya kamu sempat meminta salinan datamu.
 
 ## 7. Mengakhiri akun
 
@@ -58,7 +58,7 @@ Tidak ada bagian dari ketentuan ini yang mengurangi hakmu sebagai konsumen atau 
 
 ## 9. Perubahan ketentuan
 
-Jika ketentuan ini berubah, kami akan memberi tahu kamu di aplikasi atau lewat email paling lambat `[14 hari]` sebelum perubahan berlaku. Untuk perubahan penting, kami akan meminta persetujuanmu lagi. Jika kamu tidak setuju, kamu bisa menghapus akunmu.
+Jika ketentuan ini berubah, kami akan memberi tahu kamu di aplikasi atau lewat email paling lambat 7 hari sebelum perubahan berlaku. Untuk perubahan penting, kami akan meminta persetujuanmu lagi. Jika kamu tidak setuju, kamu bisa menghapus akunmu.
 
 ## 10. Hukum dan penyelesaian masalah
 

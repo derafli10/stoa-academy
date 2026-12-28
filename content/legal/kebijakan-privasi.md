@@ -1,6 +1,6 @@
 # Kebijakan Privasi Stoa Academy
 
-> **DRAF, belum berlaku.** Versi 0.1, 28 Desember 2026. Bagian dalam `[kurung siku]` belum diputuskan.
+> **DRAF, belum berlaku.** Versi 0.2, 28 Desember 2026. Bagian dalam `[kurung siku]` belum diputuskan.
 
 Berlaku mulai: `[TANGGAL]`
 
@@ -13,7 +13,7 @@ Berlaku mulai: `[TANGGAL]`
 
 ## 1. Siapa yang bertanggung jawab
 
-Stoa Academy dikelola oleh `[NAMA PENGELOLA]`, `[ALAMAT ATAU KOTA]`, Indonesia. Kami adalah Pengendali Data Pribadi menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).
+Stoa Academy dikelola secara perorangan oleh Rafliza Ardiansa di Indonesia. Kami adalah Pengendali Data Pribadi menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).
 
 Untuk pertanyaan atau permintaan tentang datamu, tulis ke `[EMAIL KONTAK]`.
 
@@ -85,8 +85,8 @@ Data dari Google hanya kami pakai untuk login dan akunmu. Data itu tidak dipakai
 | Catatan untuk mencegah pengiriman ganda | 7 hari |
 | Catatan perubahan oleh pengelola | 1 tahun. Hubungannya dengan akunmu dihapus saat akunmu dihapus |
 | Catatan teknis yang bisa kami lihat | Sekitar 1 hari di Supabase dan 1 jam di Vercel |
-| Salinan cadangan | `[30 hari]` |
-| Nomor akun yang sudah dihapus dan waktu penghapusannya | `[90 hari]` |
+| Salinan cadangan | 14 hari |
+| Nomor akun yang sudah dihapus dan waktu penghapusannya | 30 hari |
 
 Nomor akun yang sudah dihapus disimpan tanpa nama atau email. Kami memakainya untuk memastikan akunmu tidak muncul lagi saat salinan cadangan dipulihkan. Penyedia server dapat menyimpan salinan teknisnya sendiri untuk waktu terbatas menurut aturannya.
 
@@ -103,7 +103,7 @@ Kamu berhak untuk:
 - keberatan atas keputusan yang hanya dibuat secara otomatis dan berdampak besar bagimu
 - menggugat dan menerima ganti rugi sesuai hukum
 
-**Menghapus akun.** Buka **Akun**, lalu pilih **Hapus akun**. Akun dan data belajarmu langsung dihapus dari database aktif. Salinannya di cadangan hilang paling lama `[30 hari]` kemudian. Tulisan di perangkat lain perlu kamu hapus sendiri. Untuk melepas hubungan Stoa Academy dengan akun Google-mu, buka [pengaturan koneksi Google](https://myaccount.google.com/connections).
+**Menghapus akun.** Buka **Akun**, lalu pilih **Hapus akun**. Akun dan data belajarmu langsung dihapus dari database aktif. Salinannya di cadangan hilang paling lama 14 hari kemudian. Tulisan di perangkat lain perlu kamu hapus sendiri. Untuk melepas hubungan Stoa Academy dengan akun Google-mu, buka [pengaturan koneksi Google](https://myaccount.google.com/connections).
 
 **Permintaan lain.** Kirim email ke `[EMAIL KONTAK]` dari alamat yang kamu pakai untuk masuk, supaya kami bisa memastikan itu kamu. Kami menanggapi paling lambat 3 x 24 jam setelah permintaan diterima. Jika salinan data perlu waktu lebih lama, kami akan memberi tahu kapan salinannya siap. Jika permintaan tidak bisa dipenuhi, kami akan menjelaskan alasannya. Permintaan ini gratis.
 

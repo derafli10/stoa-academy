@@ -4,7 +4,14 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { policyVersion } from "@/legal/version";
 import { receiptCookie, receiptMinutes, writeDeletionReceipt } from "./deletion-receipt";
-import { cookieOptions, defaultTimezone, isDeletionConfirmed, parseOnboarding } from "./rules";
+import {
+  checkAcceptance,
+  cookieOptions,
+  defaultTimezone,
+  isDeletionConfirmed,
+  parseOnboarding,
+  type AcceptanceError,
+} from "./rules";
 import { createClient, getAuthConfig, requireAccount, requireSignedIn } from "./server";
 
 export async function startGoogleLogin() {
@@ -23,7 +30,7 @@ export async function startGoogleLogin() {
   redirect(data.url);
 }
 
-export type OnboardingError = "age" | "terms" | "name" | "save";
+export type OnboardingError = "age" | AcceptanceError | "name" | "save";
 
 export async function finishOnboarding(
   _previous: OnboardingError | null,
@@ -45,6 +52,26 @@ export async function finishOnboarding(
   });
   if (error) {
     console.error("Onboarding failed", { code: error.code });
+    return "save";
+  }
+  redirect("/belajar");
+}
+
+/** For learners who accepted an older version of the terms. */
+export async function acceptTerms(
+  _previous: AcceptanceError | "save" | null,
+  form: FormData,
+): Promise<AcceptanceError | "save"> {
+  await requireAccount("needs_acceptance");
+  const refused = checkAcceptance(form.get("acceptsTerms"));
+  if (refused) return refused;
+
+  const config = getAuthConfig();
+  if (!config) redirect("/masuk");
+  const supabase = await createClient(config);
+  const { error } = await supabase.rpc("accept_policy", { p_policy_version: policyVersion });
+  if (error) {
+    console.error("Accepting the terms failed", { code: error.code });
     return "save";
   }
   redirect("/belajar");
@@ -82,7 +109,7 @@ export async function deleteAccount(
   const receipt = writeDeletionReceipt({
     userId: account.userId,
     deletedAt: new Date().toISOString(),
-    timezone: account.status === "ready" ? account.timezone : defaultTimezone,
+    timezone: account.status === "needs_onboarding" ? defaultTimezone : account.timezone,
   });
   store.set(receiptCookie, receipt, {
     ...cookieOptions(config),

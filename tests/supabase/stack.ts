@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { policyVersion } from "../../apps/web/src/legal/version";
 import { assertLocal } from "../database/postgres";
 
 function setting(name: string) {
@@ -64,7 +65,7 @@ export async function createAccount() {
 }
 
 /** Creates a learner who is signed in and ready to learn. */
-export async function signUpLearner() {
+export async function signUpLearner(acceptedVersion = policyVersion) {
   const { id, email, password } = await createAccount();
   const signedIn = await request(
     "/auth/v1/token?grant_type=password",
@@ -79,7 +80,7 @@ export async function signUpLearner() {
     p_ui_language: "id",
     p_timezone: "Asia/Jakarta",
     p_age_confirmed: true,
-    p_policy_version: "1.0",
+    p_policy_version: acceptedVersion,
   });
   return { id, email, password, learner };
 }
