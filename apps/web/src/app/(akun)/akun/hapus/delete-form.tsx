@@ -4,23 +4,16 @@ import { useActionState, useState } from "react";
 import { deleteAccount } from "@/auth/actions";
 import { dangerButton, field } from "@/components/styles";
 import { SubmitButton } from "@/components/submit-button";
-import { rememberDeletedLearner } from "@/learning/deleted-learner";
 import { id } from "@/messages/id";
 
 const { deletion: text } = id;
 
-export function DeleteForm({ learnerId }: Readonly<{ learnerId: string | null }>) {
+export function DeleteForm() {
   const [error, action] = useActionState(deleteAccount, null);
   const [word, setWord] = useState("");
 
   return (
-    <form
-      action={action}
-      onSubmit={() => {
-        if (learnerId) rememberDeletedLearner(learnerId);
-      }}
-      className="mt-8"
-    >
+    <form action={action} className="mt-8">
       <label className="block">
         <span className="font-semibold">{text.confirmLabel}</span>
         <input

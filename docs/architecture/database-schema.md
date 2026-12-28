@@ -80,6 +80,7 @@ These tables are in `public` and are owned by `user_id`, which references `auth.
 |---|---|---|
 | `profiles` | `user_id` (key), `display_name`, `ui_language`, `timezone`, `current_path_id`, `age_confirmed_at`, `created_at` | Created during onboarding; no email copy; role is never stored here |
 | `consents` | `id`, `user_id`, `purpose`, `policy_version`, `granted_at`, `withdrawn_at` | `purpose` is `ai_feedback` or `calibration`; one active row per purpose |
+| `policy_acceptances` | `user_id`, `policy_version`, `accepted_at` | Key `(user_id, policy_version)`; written only by `complete_onboarding`; the texts are in `content/legal/` |
 
 ### Progress
 
@@ -171,7 +172,7 @@ Granted to `authenticated` only.
 
 | Function | Behaviour |
 |---|---|
-| `complete_onboarding(display_name, ui_language, timezone, age_confirmed)` | Creates the profile; refuses if age is not confirmed |
+| `complete_onboarding(display_name, ui_language, timezone, age_confirmed, policy_version)` | Creates the profile and records the accepted terms; refuses if age is not confirmed or no version is given |
 | `get_dashboard()` | Returns the published units and sessions with the learner's status, and the number of mistakes waiting for review |
 | `get_session(unit_code, session_no)` | Returns one lesson with its questions but no keys, plus the learner's latest run; answered questions include their explanation. An open run keeps its own version |
 | `set_consent(purpose, granted, policy_version)` | Records or withdraws consent; withdrawing `calibration` deletes open samples |
@@ -259,7 +260,7 @@ RLS is enabled on every table in both schemas. `anon` has no access to any table
 | `assessment_forms` | Select | Published, or used in the learner's own attempt |
 | `assessment_form_items` | Nothing | Questions come from `start_attempt` |
 | `profiles` | Select; update `display_name`, `ui_language`, `timezone` | Own row, checked before and after the update |
-| `consents`, `user_unit_progress`, `user_session_progress`, `activity_responses` | Select | Own rows |
+| `consents`, `policy_acceptances`, `user_unit_progress`, `user_session_progress`, `activity_responses` | Select | Own rows |
 | `assessment_attempts`, `assessment_responses` | Select | Own rows |
 | `mistake_log`, `mistake_reviews` | Select | Own rows |
 | `writing_submissions`, `writing_feedback` | Select | Own rows |

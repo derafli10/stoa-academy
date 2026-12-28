@@ -79,6 +79,7 @@ export async function signUpLearner() {
     p_ui_language: "id",
     p_timezone: "Asia/Jakarta",
     p_age_confirmed: true,
+    p_policy_version: "1.0",
   });
   return { id, email, password, learner };
 }

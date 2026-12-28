@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LegalLinks } from "@/components/legal-links";
 import { primaryButton, textButton } from "@/components/styles";
 import { id } from "@/messages/id";
 
@@ -58,6 +59,7 @@ export default function HomePage() {
 
       <footer className="mt-16 max-w-prose text-sm leading-relaxed text-muted">
         <p>{home.disclaimer}</p>
+        <LegalLinks />
       </footer>
     </div>
   );

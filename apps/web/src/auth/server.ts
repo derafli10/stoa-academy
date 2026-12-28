@@ -29,7 +29,7 @@ export async function createClient(config: AuthConfig) {
 export type Account =
   | { status: "not_configured" }
   | { status: "signed_out" }
-  | { status: "needs_onboarding" }
+  | { status: "needs_onboarding"; userId: string }
   | { status: "ready"; userId: string; displayName: string | null; timezone: string };
 
 /** Who is asking? The token is verified; the database then applies its own access rules. */
@@ -47,7 +47,7 @@ export const getAccount = cache(async (): Promise<Account> => {
     .select("display_name, timezone")
     .maybeSingle<{ display_name: string | null; timezone: string }>();
   if (error) throw new Error(`Could not read the profile: ${error.code}`);
-  if (!profile) return { status: "needs_onboarding" };
+  if (!profile) return { status: "needs_onboarding", userId: data.claims.sub };
   return {
     status: "ready",
     userId: data.claims.sub,

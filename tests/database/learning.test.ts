@@ -57,7 +57,7 @@ describe("profile", () => {
 
   it.each([false, null])("is refused when age confirmation is %s", async (confirmed) => {
     await expect(
-      learner.call("complete_onboarding", "Nama", "id", "UTC", confirmed),
+      learner.call("complete_onboarding", "Nama", "id", "UTC", confirmed, "1.0"),
     ).rejects.toThrow("age confirmation is required");
   });
 
@@ -67,9 +67,26 @@ describe("profile", () => {
     ).rejects.toThrow("onboarding is required");
   });
 
+  it("records which terms were accepted, once per version", async () => {
+    const accepted = () =>
+      learner.read("select user_id, policy_version from public.policy_acceptances order by 2");
+    await learner.onboard();
+    await learner.onboard();
+    expect(await accepted()).toEqual([{ user_id: ana, policy_version: "1.0" }]);
+    await learner.call("complete_onboarding", null, "id", "UTC", true, "2.0");
+    expect(await accepted()).toHaveLength(2);
+  });
+
+  it.each([null, "", " ", "v 1", "x".repeat(21)])("refuses the terms version %j", async (version) => {
+    await expect(
+      learner.call("complete_onboarding", "Nama", "id", "UTC", true, version),
+    ).rejects.toThrow();
+    expect(await learner.read("select 1 from public.profiles")).toEqual([]);
+  });
+
   it("keeps the first onboarding when it is repeated", async () => {
     await learner.onboard();
-    await learner.call("complete_onboarding", "Lain", "en", "UTC", true);
+    await learner.call("complete_onboarding", "Lain", "en", "UTC", true, "1.0");
     expect(await learner.read("select display_name from public.profiles")).toEqual([
       { display_name: "Nama Palsu" },
     ]);

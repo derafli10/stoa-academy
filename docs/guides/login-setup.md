@@ -30,7 +30,7 @@ Hubungkan proyek. Ganti `REF` dengan 20 huruf di alamat dashboard proyek:
 pnpm exec supabase link REF
 ```
 
-Lihat dulu apa yang akan dipasang. Seharusnya ada sembilan migrasi:
+Lihat dulu apa yang akan dipasang. Seharusnya ada sepuluh migrasi:
 
 ```powershell
 pnpm exec supabase db push --remote --dry-run
@@ -75,6 +75,7 @@ Jangan jalankan `supabase config push`. Berkas `supabase/config.jsonc` menyalaka
 4. Buka **Authentication → URL Configuration**:
    - **Site URL:** `http://localhost:3000`
    - **Redirect URLs:** `http://localhost:3000/auth/callback`
+5. Buka **Authentication → Audit Logs** dan matikan **Write audit logs to the database**. Jika menyala, catatan login bisa tersisa setelah akun dihapus.
 
 ## 5. Isi pengaturan lokal
 
@@ -97,10 +98,10 @@ pnpm dev
 Buka `http://localhost:3000/masuk`, lalu periksa:
 
 - [ ] Login dengan Google membuka halaman **Sebelum mulai**.
-- [ ] Tanpa centang usia, data tidak tersimpan.
+- [ ] Tanpa centang usia atau ketentuan, data tidak tersimpan.
 - [ ] Setelah disimpan, halaman belajar terbuka dan halaman **Akun** menampilkan nama panggilan.
 - [ ] Setelah keluar, membuka `/akun` kembali ke halaman login.
-- [ ] **Hapus akun** di halaman Akun menolak kata selain HAPUS. Setelah dihapus, login lagi membuka halaman **Sebelum mulai** sebagai akun baru.
+- [ ] **Hapus akun** di halaman Akun menolak kata selain HAPUS. Setelah dihapus, bukti penghapusan muncul, dan login lagi membuka halaman **Sebelum mulai** sebagai akun baru.
 - [ ] Menekan batal di Google kembali ke halaman login dengan pesan yang jelas.
 
 ## 7. Isi materi contoh
@@ -136,7 +137,7 @@ Buka **SQL Editor** di dashboard proyek pengembangan, tempel, lalu jalankan. Set
 ## Sebelum dipakai learner
 
 - Buat proyek Supabase dan client Google terpisah untuk pilot, dengan alamat situs yang sebenarnya.
-- Siapkan halaman kebijakan privasi dan ketentuan layanan, lalu selesaikan verifikasi merek di Google.
+- Lengkapi draf di `content/legal/`, naikkan versinya di `apps/web/src/legal/version.ts`, dan minta tinjauan hukum. Setelah itu, selesaikan verifikasi merek di Google.
 - Pastikan pembersihan harian berjalan di proyek pilot, seperti di langkah 2.
 - Tulis dan uji cara memulihkan salinan cadangan. Setelah pemulihan, jalankan lagi `erase_user` untuk setiap akun di `erasure_log` terbaru.
 

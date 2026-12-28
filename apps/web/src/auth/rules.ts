@@ -40,7 +40,7 @@ export function isInAppBrowser(userAgent: string | null): boolean {
   );
 }
 
-const loginNotices = ["cancelled", "failed", "signed_out", "deleted"] as const;
+const loginNotices = ["cancelled", "failed", "signed_out"] as const;
 export type LoginNotice = (typeof loginNotices)[number];
 
 export function parseLoginNotice(value: unknown): LoginNotice | null {
@@ -51,7 +51,7 @@ export function parseLoginNotice(value: unknown): LoginNotice | null {
 export const isDeletionConfirmed = (value: FormDataEntryValue | null) =>
   typeof value === "string" && value.trim().toUpperCase() === "HAPUS";
 
-const defaultTimezone = "Asia/Jakarta";
+export const defaultTimezone = "Asia/Jakarta";
 
 function knownTimezone(value: FormDataEntryValue | null): string {
   if (typeof value !== "string" || value === "") return defaultTimezone;
@@ -64,10 +64,11 @@ function knownTimezone(value: FormDataEntryValue | null): string {
 
 export type OnboardingResult =
   | { ok: true; value: { displayName: string | null; timezone: string } }
-  | { ok: false; error: "age" | "name" };
+  | { ok: false; error: "age" | "terms" | "name" };
 
 export function parseOnboarding(form: FormData): OnboardingResult {
   if (form.get("isAdult") !== "on") return { ok: false, error: "age" };
+  if (form.get("acceptsTerms") !== "on") return { ok: false, error: "terms" };
   const entry = form.get("displayName");
   const displayName = typeof entry === "string" ? entry.trim() : "";
   if (displayName.length > 50) return { ok: false, error: "name" };

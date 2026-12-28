@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LegalLinks } from "@/components/legal-links";
 import { id } from "@/messages/id";
 
 export default function AccountLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -11,6 +12,9 @@ export default function AccountLayout({ children }: Readonly<{ children: ReactNo
         </Link>
       </header>
       <main className="pt-10">{children}</main>
+      <footer className="mt-12 border-t border-line pt-4">
+        <LegalLinks />
+      </footer>
     </div>
   );
 }
