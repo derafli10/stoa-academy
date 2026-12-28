@@ -22,6 +22,7 @@ const callable = {
     "public.get_session",
     ...["private", "public"].flatMap((schema) =>
     [
+      "accept_policy",
       "complete_onboarding",
       "complete_session",
       "delete_my_account",

@@ -1,5 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { policyVersion } from "../../apps/web/src/legal/version";
 import { anonymous, apiUrl, createAccount, signUpLearner } from "./stack";
 import { siteUrl, startWebApp, Visitor } from "./web-app";
 
@@ -27,6 +28,7 @@ describe("a visitor who is not signed in", () => {
     "/akun",
     "/akun/hapus",
     "/persiapan",
+    "/persetujuan",
     "/belajar",
     "/belajar/ulang",
     "/belajar/P1-U099",
@@ -108,7 +110,7 @@ describe("a new learner", () => {
     const saved = await visitor.submit("/persiapan", "Simpan dan lanjut", {
       displayName: "Ana <b>",
       isAdult: "on",
-      acceptsTerms: "on",
+      acceptsTerms: policyVersion,
       timezone: "Asia/Makassar",
     });
     expect(saved).toMatchObject({ status: 303, location: at("/belajar") });
@@ -127,6 +129,35 @@ describe("a new learner", () => {
     expect(left.location).toMatch(/\/masuk\?info=signed_out$/);
     expect(session(visitor)).toEqual([]);
     expect(await visitor.open("/akun")).toMatchObject({ location: at("/masuk") });
+  });
+});
+
+describe("a learner who accepted older terms", () => {
+  it("must accept the new terms before going on", async () => {
+    const visitor = new Visitor();
+    const { email, password, learner } = await signUpLearner("0.0");
+    await visitor.signIn(email, password);
+    for (const path of ["/akun", "/belajar", "/belajar/ulang", "/persiapan"]) {
+      expect(await visitor.open(path)).toMatchObject({ location: at("/persetujuan") });
+    }
+    // Leaving must stay possible without accepting.
+    const page = await visitor.open("/persetujuan");
+    expect(page.text).toContain("/akun/hapus");
+    expect(page.text).toContain("Keluar dari akun");
+    expect((await visitor.open("/akun/hapus")).text).toContain('href="/persetujuan"');
+
+    const button = "Setuju dan lanjut";
+    expect((await visitor.submit("/persetujuan", button)).text).toContain("Setujui Ketentuan");
+    const outdated = await visitor.submit("/persetujuan", button, { acceptsTerms: "0.0" });
+    expect(outdated.text).toContain("baru saja berubah");
+    expect(await visitor.open("/belajar")).toMatchObject({ location: at("/persetujuan") });
+
+    const accepted = await visitor.submit("/persetujuan", button, { acceptsTerms: policyVersion });
+    expect(accepted).toMatchObject({ status: 303, location: at("/belajar") });
+    expect((await visitor.open("/belajar")).status).toBe(200);
+    expect(await visitor.open("/persetujuan")).toMatchObject({ location: at("/belajar") });
+    const { body } = await learner.get("policy_acceptances?select=policy_version&order=policy_version");
+    expect(body).toEqual([{ policy_version: "0.0" }, { policy_version: policyVersion }]);
   });
 });
 

@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }: Props) {
     searchParams,
     headers(),
   ]);
-  if (account.status === "ready" || account.status === "needs_onboarding") redirect("/belajar");
+  if (account.status !== "signed_out" && account.status !== "not_configured") redirect("/belajar");
 
   const notice = parseLoginNotice(query.info);
   const isConfigured = account.status === "signed_out";

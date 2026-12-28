@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { policyVersion } from "../legal/version";
 
 /** Pure login rules, kept apart from Next.js and Supabase so they can be tested alone. */
 export type AuthConfig = Readonly<{
@@ -62,13 +63,22 @@ function knownTimezone(value: FormDataEntryValue | null): string {
   }
 }
 
+export type AcceptanceError = "terms" | "changed";
+
+/** The form sends the version it showed. Returns null when that version is in force. */
+export function checkAcceptance(value: FormDataEntryValue | null): AcceptanceError | null {
+  if (value === null) return "terms";
+  return value === policyVersion ? null : "changed";
+}
+
 export type OnboardingResult =
   | { ok: true; value: { displayName: string | null; timezone: string } }
-  | { ok: false; error: "age" | "terms" | "name" };
+  | { ok: false; error: "age" | AcceptanceError | "name" };
 
 export function parseOnboarding(form: FormData): OnboardingResult {
   if (form.get("isAdult") !== "on") return { ok: false, error: "age" };
-  if (form.get("acceptsTerms") !== "on") return { ok: false, error: "terms" };
+  const refused = checkAcceptance(form.get("acceptsTerms"));
+  if (refused) return { ok: false, error: refused };
   const entry = form.get("displayName");
   const displayName = typeof entry === "string" ? entry.trim() : "";
   if (displayName.length > 50) return { ok: false, error: "name" };

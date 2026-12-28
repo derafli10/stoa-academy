@@ -15,7 +15,7 @@ describe.each(["privacy", "terms"] as const)("the %s page", (name) => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     const links = [...html.matchAll(/href="([^"]*)"/g)].map(([, href]) => href);
     expect(links.length).toBeGreaterThan(0);
-    for (const link of links) expect(link).toMatch(/^(https:\/\/|\/privasi$|\/ketentuan$)/);
+    for (const link of links) expect(link).toMatch(/^(https:\/\/|mailto:|\/privasi$|\/ketentuan$)/);
   });
 
   it("is marked as a draft while something is undecided", () => {

@@ -139,6 +139,20 @@ describe("PRV-09: purge_expired", () => {
     expect(rows).toHaveLength(1);
   });
 
+  it("forgets a deleted account only after 30 days, and never an unfinished deletion", async () => {
+    const unfinished = "00000000-0000-4000-8000-0000000000c3";
+    await database.query(
+      `insert into private.erasure_log (user_id, requested_at, completed_at) values
+         ($1, now() - interval '400 days', now() - interval '30 days'),
+         ($2, now() - interval '400 days', now() - interval '29 days 23 hours'),
+         ($3, now() - interval '400 days', null)`,
+      [ana, budi, unfinished],
+    );
+    expect(await purge()).toMatchObject({ erasureEntries: 1 });
+    const { rows } = await database.query("select user_id from private.erasure_log order by 1");
+    expect(rows).toEqual([{ user_id: budi }, { user_id: unfinished }]);
+  });
+
   it("deletes accounts that stopped before onboarding, and records it", async () => {
     await setAges(ana, "8 days", "7 days");
     await setAges(budi, "8 days", "6 days 23 hours");

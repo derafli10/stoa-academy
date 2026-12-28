@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { isDeletionConfirmed, isInAppBrowser, parseLoginNotice, parseOnboarding, readAuthConfig } from "./rules";
+import { policyVersion } from "../legal/version";
+import {
+  checkAcceptance,
+  isDeletionConfirmed,
+  isInAppBrowser,
+  parseLoginNotice,
+  parseOnboarding,
+  readAuthConfig,
+} from "./rules";
 
 describe("login configuration", () => {
   const complete = {
@@ -85,14 +93,14 @@ describe("onboarding form", () => {
   };
 
   it("accepts a name, a confirmed age and a time zone", () => {
-    expect(form({ displayName: "  Ana  ", isAdult: "on", acceptsTerms: "on", timezone: "Asia/Makassar" })).toEqual({
+    expect(form({ displayName: "  Ana  ", isAdult: "on", acceptsTerms: policyVersion, timezone: "Asia/Makassar" })).toEqual({
       ok: true,
       value: { displayName: "Ana", timezone: "Asia/Makassar" },
     });
   });
 
   it("treats the name as optional", () => {
-    expect(form({ displayName: " ", isAdult: "on", acceptsTerms: "on", timezone: "Asia/Jakarta" })).toMatchObject({
+    expect(form({ displayName: " ", isAdult: "on", acceptsTerms: policyVersion, timezone: "Asia/Jakarta" })).toMatchObject({
       value: { displayName: null },
     });
   });
@@ -105,18 +113,26 @@ describe("onboarding form", () => {
   it("requires the terms to be accepted", () => {
     const rest = { displayName: "Ana", isAdult: "on" };
     expect(form(rest)).toEqual({ ok: false, error: "terms" });
-    expect(form({ ...rest, acceptsTerms: "true" })).toEqual({ ok: false, error: "terms" });
+    expect(form({ ...rest, acceptsTerms: "0.0" })).toEqual({ ok: false, error: "changed" });
+  });
+
+  it("accepts only the version that is in force, so nobody accepts an unseen text", () => {
+    expect(checkAcceptance(policyVersion)).toBeNull();
+    expect(checkAcceptance(null)).toBe("terms");
+    for (const old of ["0.0", "on", "", new File([], policyVersion)]) {
+      expect(checkAcceptance(old)).toBe("changed");
+    }
   });
 
   it("refuses a name longer than 50 characters", () => {
-    expect(form({ displayName: "x".repeat(51), isAdult: "on", acceptsTerms: "on" })).toEqual({
+    expect(form({ displayName: "x".repeat(51), isAdult: "on", acceptsTerms: policyVersion })).toEqual({
       ok: false,
       error: "name",
     });
   });
 
   it.each(["", "Mars/Base", "'; drop table"])("uses Jakarta time for the zone %j", (timezone) => {
-    expect(form({ isAdult: "on", acceptsTerms: "on", timezone })).toMatchObject({
+    expect(form({ isAdult: "on", acceptsTerms: policyVersion, timezone })).toMatchObject({
       ok: true,
       value: { timezone: "Asia/Jakarta" },
     });
