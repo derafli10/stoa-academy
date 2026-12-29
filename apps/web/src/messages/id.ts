@@ -322,6 +322,7 @@ export const id = {
     correctionWrong: "jawabanmu:",
     correctionRight: "seharusnya:",
     why: "Alasannya",
+    pattern: "Kesalahan yang diulang",
     willReview: "Kesalahan ini akan dijadwalkan untuk diulang besok.",
     error: "Jawaban belum bisa diperiksa. Cek koneksimu, lalu coba lagi.",
     play: "Putar suara",

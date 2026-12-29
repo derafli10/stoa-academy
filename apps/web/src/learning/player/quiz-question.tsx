@@ -20,11 +20,13 @@ type Props = Readonly<{
   onAnswer: PlayerControls["answer"];
   /** Reviews allow one answer per question. */
   canRetry?: boolean;
+  /** The mistake that a review repeats. It hints at the answer, so it only shows after checking. */
+  pattern?: string | undefined;
   /** Extra text under the explanation. */
   note?: string | undefined;
 }>;
 
-export function QuizQuestion({ question, answer, onAnswer, canRetry = true, note }: Props) {
+export function QuizQuestion({ question, answer, onAnswer, canRetry = true, pattern, note }: Props) {
   const [response, setResponse] = useState(answer?.response ?? "");
   const [isRetrying, setIsRetrying] = useState(false);
   const [willReview, setWillReview] = useState(false);
@@ -84,6 +86,7 @@ export function QuizQuestion({ question, answer, onAnswer, canRetry = true, note
           ref={focusFeedback}
           question={question}
           answer={answer}
+          pattern={pattern}
           note={willReview ? player.willReview : note}
           onRetry={
             canRetry
@@ -110,12 +113,14 @@ export function QuizQuestion({ question, answer, onAnswer, canRetry = true, note
 function Feedback({
   question,
   answer,
+  pattern,
   note,
   onRetry,
   ref,
 }: Readonly<{
   question: Question;
   answer: SavedAnswer;
+  pattern: string | undefined;
   note: string | undefined;
   onRetry: (() => void) | undefined;
   ref: Ref<HTMLDivElement>;
@@ -144,6 +149,12 @@ function Feedback({
         <p className="font-semibold">{player.why}</p>
         <p className="mt-1 max-w-prose leading-relaxed">{rationale}</p>
       </div>
+      {pattern ? (
+        <div>
+          <p className="font-semibold">{player.pattern}</p>
+          <p className="mt-1 max-w-prose leading-relaxed">{pattern}</p>
+        </div>
+      ) : null}
       {note ? (
         <p className="flex gap-2 text-muted">
           <Icon name="clock" className="mt-0.5 size-5" />
