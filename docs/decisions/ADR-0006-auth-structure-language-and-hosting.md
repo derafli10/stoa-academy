@@ -61,6 +61,8 @@ Only the P1 column is built for the MVP. Interface text is kept separate from co
 
 ### Development and test environments
 
+Changed by ADR-0009: the live project `stoa-dev` is the pilot database, and there is no hosted development project for now.
+
 | Environment | Database | Data |
 |---|---|---|
 | Development | Separate Supabase Free project | Invented data only; may be reset at any time |
