@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { passageLines } from "@/learning/passage-lines";
 import { id } from "@/messages/id";
 
 export function Passage({ text, className = "" }: Readonly<{ text: string; className?: string }>) {
@@ -7,9 +8,11 @@ export function Passage({ text, className = "" }: Readonly<{ text: string; class
       aria-label={id.player.passage}
       className={`rounded-lg border border-line bg-white p-5 sm:p-6 ${className}`}
     >
-      <p lang="en" className="reading">
-        {text}
-      </p>
+      <div lang="en" className="reading space-y-3">
+        {passageLines(text).map((line, index) => (
+          <p key={index}>{line}</p>
+        ))}
+      </div>
     </section>
   );
 }

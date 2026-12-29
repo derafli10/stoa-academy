@@ -176,7 +176,7 @@ export function ReviewPlayer({ queue, timeZone }: Readonly<{ queue: ReviewQueue;
         tabIndex={-1}
         className={stepTitle}
       >
-        {mistake.label}
+        {text.heading}
       </h1>
       {review ? (
         <ReadAndAnswer passage={review.passage}>
@@ -185,6 +185,7 @@ export function ReviewPlayer({ queue, timeZone }: Readonly<{ queue: ReviewQueue;
             question={review.question}
             answer={answered?.answer}
             canRetry={false}
+            pattern={mistake.label}
             note={
               answered
                 ? answered.nextReviewAt === null
