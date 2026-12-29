@@ -1,8 +1,6 @@
 # Ketentuan Layanan Stoa Academy
 
-> **DRAF, belum berlaku.** Versi 0.2, 28 Desember 2026. Bagian dalam `[kurung siku]` belum diputuskan.
-
-Berlaku mulai: `[TANGGAL]`
+Versi 1.0. Berlaku mulai 29 Desember 2026.
 
 Ketentuan ini adalah perjanjian antara kamu dan Rafliza Ardiansa, pengelola Stoa Academy ("kami"). Kamu menyetujuinya saat menyelesaikan pendaftaran akun. Cara kami memakai datamu dijelaskan terpisah di [Kebijakan Privasi](kebijakan-privasi.md).
 
@@ -26,7 +24,7 @@ Jika suatu hari ada fitur berbayar, kami akan menjelaskan harganya lebih dulu. K
 ## 3. Yang tidak boleh dilakukan
 
 - Mencoba membuka akun atau data orang lain.
-- Mengganggu, membebani, atau mencari celah keamanan layanan tanpa izin kami. Jika kamu menemukan celah tanpa sengaja, laporkan ke `[EMAIL KONTAK]` dan jangan sebarkan.
+- Mengganggu, membebani, atau mencari celah keamanan layanan tanpa izin kami. Jika kamu menemukan celah tanpa sengaja, laporkan ke [raflizaardiansa10@gmail.com](mailto:raflizaardiansa10@gmail.com) dan jangan sebarkan.
 - Mengambil soal, kunci jawaban, atau materi secara massal, atau menyebarkannya.
 - Memakai layanan untuk hal yang melanggar hukum.
 
@@ -40,7 +38,7 @@ Jawaban, catatan, dan tulisanmu tetap milikmu. Kamu mengizinkan kami menyimpan d
 
 ## 6. Ketersediaan layanan
 
-Kami berusaha menjaga layanan tetap berjalan dan materinya benar. Karena masih uji coba, layanan bisa terganggu, berubah, atau berhenti sementara, dan materi bisa mengandung kesalahan. Laporkan kesalahan ke `[EMAIL KONTAK]` supaya bisa kami perbaiki.
+Kami berusaha menjaga layanan tetap berjalan dan materinya benar. Karena masih uji coba, layanan bisa terganggu, berubah, atau berhenti sementara, dan materi bisa mengandung kesalahan. Laporkan kesalahan ke [raflizaardiansa10@gmail.com](mailto:raflizaardiansa10@gmail.com) supaya bisa kami perbaiki.
 
 Jika kami menutup layanan, kami akan memberi tahu kamu paling lambat 14 hari sebelumnya, supaya kamu sempat meminta salinan datamu.
 
@@ -62,4 +60,4 @@ Jika ketentuan ini berubah, kami akan memberi tahu kamu di aplikasi atau lewat e
 
 ## 10. Hukum dan penyelesaian masalah
 
-Ketentuan ini mengikuti hukum Republik Indonesia. Jika ada masalah, hubungi kami dulu di `[EMAIL KONTAK]` supaya bisa diselesaikan bersama. Jika tidak selesai, kamu bisa menempuh jalur penyelesaian sengketa atau pengadilan yang berwenang menurut hukum.
+Ketentuan ini mengikuti hukum Republik Indonesia. Jika ada masalah, hubungi kami dulu di [raflizaardiansa10@gmail.com](mailto:raflizaardiansa10@gmail.com) supaya bisa diselesaikan bersama. Jika tidak selesai, kamu bisa menempuh jalur penyelesaian sengketa atau pengadilan yang berwenang menurut hukum.

@@ -66,7 +66,7 @@ Sources: [OpenRouter limits](https://openrouter.ai/docs/api-reference/limits), [
 - Read the Decart data processing agreement and acceptable use policy.
 - Confirm whether the 18+ rules apply to end users of the application.
 - Test GLM feedback on 20–30 invented paragraphs, rated by a teacher.
-- Obtain legal review of consent, retention and Indonesian data-protection duties before public release.
+- Obtain legal review of consent, retention and Indonesian data-protection duties before public release. (Changed for the current release by ADR-0008.)
 
 ## Revisit when
 Calibration results are available, the free endpoint changes, Speaking work starts, or users under 18 are admitted.

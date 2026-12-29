@@ -1,8 +1,6 @@
 # Kebijakan Privasi Stoa Academy
 
-> **DRAF, belum berlaku.** Versi 0.2, 28 Desember 2026. Bagian dalam `[kurung siku]` belum diputuskan.
-
-Berlaku mulai: `[TANGGAL]`
+Versi 1.0. Berlaku mulai 29 Desember 2026.
 
 ## Ringkasnya
 
@@ -15,7 +13,7 @@ Berlaku mulai: `[TANGGAL]`
 
 Stoa Academy dikelola secara perorangan oleh Rafliza Ardiansa di Indonesia. Kami adalah Pengendali Data Pribadi menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).
 
-Untuk pertanyaan atau permintaan tentang datamu, tulis ke `[EMAIL KONTAK]`.
+Untuk pertanyaan atau permintaan tentang datamu, tulis ke [raflizaardiansa10@gmail.com](mailto:raflizaardiansa10@gmail.com).
 
 ## 2. Data yang kami simpan
 
@@ -62,7 +60,7 @@ Kami belum memakai kecerdasan buatan untuk membaca atau menilai pekerjaanmu. Jik
 | Pihak | Perannya | Lokasi |
 |---|---|---|
 | Supabase | Menyimpan akun dan data belajar | Database di Singapura. Catatan teknis juga diproses di luar Singapura, termasuk di Uni Eropa |
-| Vercel | Menjalankan situs. Permintaan dari perangkatmu lewat di sini | `[Singapura]` dan jaringan globalnya, termasuk Amerika Serikat |
+| Vercel | Menjalankan situs. Permintaan dari perangkatmu lewat di sini | Singapura dan jaringan globalnya, termasuk Amerika Serikat |
 | Google | Memeriksa loginmu | Sesuai [kebijakan privasi Google](https://policies.google.com/privacy) |
 
 Kami tidak menjual datamu atau memberikannya kepada pengiklan. Kami hanya membuka data kepada pihak lain jika diwajibkan oleh hukum. Pengelola hanya melihat data belajarmu jika diperlukan untuk membantumu, memperbaiki gangguan, atau memenuhi kewajiban hukum.
@@ -72,7 +70,7 @@ Data dari Google hanya kami pakai untuk login dan akunmu. Data itu tidak dipakai
 ### Pengiriman data ke luar Indonesia
 
 - **Tujuannya:** server yang menyimpan data dan menjalankan situs berada di luar Indonesia.
-- **Perlindungannya:** `[INSTRUMEN PERLINDUNGAN: perjanjian pemrosesan data dengan Supabase; untuk Vercel belum tersedia di paket gratis]`.
+- **Perlindungannya:** Supabase terikat perjanjian pemrosesan data yang menjadi bagian dari ketentuan layanannya. Vercel belum menyediakan perjanjian itu untuk paket gratis yang kami pakai, jadi di sana yang berlaku adalah ketentuan layanan dan kebijakan privasi Vercel. Kami tidak menyimpan data belajarmu di Vercel, tetapi data itu lewat di sana saat kamu memakai situs.
 - **Risikonya:** aturan di negara lain bisa berbeda, dan pihak berwenang di sana mungkin dapat meminta data menurut hukum setempat.
 - **Cara kami menguranginya:** kami membatasi data yang dikumpulkan, mengenkripsi koneksi, dan membatasi akses. Hakmu di bagian 8 tetap berlaku dan bisa kamu ajukan langsung kepada kami.
 
@@ -105,7 +103,7 @@ Kamu berhak untuk:
 
 **Menghapus akun.** Buka **Akun**, lalu pilih **Hapus akun**. Akun dan data belajarmu langsung dihapus dari database aktif. Salinannya di cadangan hilang paling lama 14 hari kemudian. Tulisan di perangkat lain perlu kamu hapus sendiri. Untuk melepas hubungan Stoa Academy dengan akun Google-mu, buka [pengaturan koneksi Google](https://myaccount.google.com/connections).
 
-**Permintaan lain.** Kirim email ke `[EMAIL KONTAK]` dari alamat yang kamu pakai untuk masuk, supaya kami bisa memastikan itu kamu. Kami menanggapi paling lambat 3 x 24 jam setelah permintaan diterima. Jika salinan data perlu waktu lebih lama, kami akan memberi tahu kapan salinannya siap. Jika permintaan tidak bisa dipenuhi, kami akan menjelaskan alasannya. Permintaan ini gratis.
+**Permintaan lain.** Kirim email ke [raflizaardiansa10@gmail.com](mailto:raflizaardiansa10@gmail.com) dari alamat yang kamu pakai untuk masuk, supaya kami bisa memastikan itu kamu. Kami menanggapi paling lambat 3 x 24 jam setelah permintaan diterima. Jika salinan data perlu waktu lebih lama, kami akan memberi tahu kapan salinannya siap. Jika permintaan tidak bisa dipenuhi, kami akan menjelaskan alasannya. Permintaan ini gratis.
 
 Jika kamu tidak puas dengan jawaban kami, kamu juga bisa mengadu kepada lembaga pemerintah yang berwenang di bidang pelindungan data pribadi.
 
@@ -117,7 +115,7 @@ Tidak ada sistem yang sepenuhnya aman. Jika terjadi kebocoran data pribadi, kami
 
 ## 10. Usia
 
-Stoa Academy hanya untuk orang berusia 18 tahun atau lebih. Jika kami mengetahui ada akun milik orang yang lebih muda, kami akan menghapusnya. Beri tahu kami di `[EMAIL KONTAK]` jika kamu menemukannya.
+Stoa Academy hanya untuk orang berusia 18 tahun atau lebih. Jika kami mengetahui ada akun milik orang yang lebih muda, kami akan menghapusnya. Beri tahu kami di [raflizaardiansa10@gmail.com](mailto:raflizaardiansa10@gmail.com) jika kamu menemukannya.
 
 ## 11. Perubahan kebijakan
 
