@@ -9,7 +9,7 @@ Tanpa langkah ini, aplikasi tetap berjalan. Halaman `/masuk` hanya menampilkan b
 ## 1. Buat proyek Supabase pengembangan
 
 1. Buka [dashboard Supabase](https://supabase.com/dashboard) dan buat proyek baru di paket Free.
-2. Beri nama yang jelas, misalnya `stoa-dev`. Proyek pilot nanti harus terpisah.
+2. Beri nama yang jelas, misalnya `stoa-uji`. Proyek `stoa-dev` yang sudah ada sekarang menjadi database pilot (ADR-0009), jadi jangan memakainya untuk percobaan.
 3. Pilih wilayah **Southeast Asia (Singapore)**. Wilayah tidak bisa diubah kemudian.
 4. Buat kata sandi database yang kuat dan simpan di pengelola kata sandi.
 5. Buka **Integrations → Data API → Settings**. Matikan **Automatically expose new tables**, dan pastikan hanya `public` yang ada di daftar schema.

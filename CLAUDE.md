@@ -26,7 +26,7 @@ If a referenced source is missing, ask for it. Do not invent requirements from a
 - Supabase Postgres + Auth + Row Level Security. Google is the only MVP login method.
 - Light monorepo with pnpm; layout in ADR-0006.
 - Hosting: Vercel Hobby and Supabase Free (Singapore), non-commercial use only.
-- Development uses its own Supabase project with invented data; database tests run in GitHub Actions. Never connect development or test code to the pilot project (ADR-0006).
+- The Supabase project `stoa-dev` is the pilot database with real learners. Local work uses a temporary database (PGlite); database tests run in GitHub Actions. Never connect development or test code to the pilot project (ADR-0006, ADR-0009).
 - Enforce authorization server-side and in RLS. Never trust client-supplied `user_id`.
 - Browser speech APIs are progressive enhancements; detect support and provide fallbacks.
 - Do not upload or persist learner audio until the Speaking design and its privacy rules are approved.
