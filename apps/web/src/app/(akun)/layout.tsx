@@ -1,20 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { LegalLinks } from "@/components/legal-links";
-import { id } from "@/messages/id";
+import { SitePage } from "@/components/page-frame";
 
 export default function AccountLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <div className="mx-auto max-w-xl px-5 pb-16 sm:px-8">
-      <header className="border-b border-line py-4">
-        <Link href="/" className="inline-block py-2 text-lg font-bold text-brand">
-          {id.meta.title}
-        </Link>
-      </header>
-      <main className="pt-10">{children}</main>
-      <footer className="mt-12 border-t border-line pt-4">
-        <LegalLinks />
-      </footer>
-    </div>
-  );
+  return <SitePage width="max-w-xl">{children}</SitePage>;
 }

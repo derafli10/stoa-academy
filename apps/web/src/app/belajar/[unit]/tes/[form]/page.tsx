@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccount } from "@/auth/server";
-import { textButton } from "@/components/styles";
+import { StatusLabel } from "@/components/status-label";
+import { column, pageTitle, textButton } from "@/components/styles";
 import { lockedText } from "@/learning/assessment-list";
 import { AssessmentPlayer } from "@/learning/player/assessment-player";
 import { getAssessments, getAttemptResult, getDashboard, resumeAttempt } from "@/learning/server";
@@ -31,15 +32,17 @@ export default async function AssessmentPage({ params }: Props) {
   const { status, attemptId, formId } = assessment;
   if (status === "locked" || (!unit.isOpen && attemptId === null)) {
     return (
-      <>
-        <h1 className="text-3xl font-bold">{text.form(assessment.form)}</h1>
+      <div className={column}>
+        <h1 className={pageTitle}>{text.form(assessment.form)}</h1>
         <p className="mt-4 text-lg">
-          {status === "locked" ? lockedText(assessment, timezone) : learn.unitLocked}
+          <StatusLabel status="locked">
+            {status === "locked" ? lockedText(assessment, timezone) : learn.unitLocked}
+          </StatusLabel>
         </p>
-        <Link href={unitHref} className={`${textButton} mt-6 inline-block`}>
+        <Link href={unitHref} className={`${textButton} mt-6`}>
           {text.backToUnit}
         </Link>
-      </>
+      </div>
     );
   }
 

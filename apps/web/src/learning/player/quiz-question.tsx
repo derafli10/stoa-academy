@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type FormEvent, type Ref } from "react";
+import { Icon } from "@/components/icons";
 import { primaryButton, secondaryButton } from "@/components/styles";
 import type { Question } from "@/learning/lesson";
+import { answerTexts } from "@/learning/lesson-data";
 import type { SavedAnswer } from "@/learning/progress";
 import { errorText } from "@/learning/refusals";
 import { id } from "@/messages/id";
 import { AnswerField } from "./answer-field";
 import type { PlayerControls } from "./controls";
+import { CorrectedSentence } from "./corrected-sentence";
 
 const { player } = id;
 
@@ -60,9 +63,14 @@ export function QuizQuestion({ question, answer, onAnswer, canRetry = true, note
   };
 
   return (
-    <form ref={form} onSubmit={submit} className="mt-4">
+    <form ref={form} onSubmit={submit} className="mt-5">
       <fieldset disabled={isChecked || isChecking}>
-        <AnswerField question={question} response={response} onChange={setResponse} />
+        <AnswerField
+          question={question}
+          response={response}
+          onChange={setResponse}
+          correctAnswers={isChecked ? answer.correctAnswers : undefined}
+        />
       </fieldset>
 
       {error ? (
@@ -74,6 +82,7 @@ export function QuizQuestion({ question, answer, onAnswer, canRetry = true, note
       {isChecked ? (
         <Feedback
           ref={focusFeedback}
+          question={question}
           answer={answer}
           note={willReview ? player.willReview : note}
           onRetry={
@@ -99,36 +108,50 @@ export function QuizQuestion({ question, answer, onAnswer, canRetry = true, note
 }
 
 function Feedback({
+  question,
   answer,
   note,
   onRetry,
   ref,
 }: Readonly<{
+  question: Question;
   answer: SavedAnswer;
   note: string | undefined;
   onRetry: (() => void) | undefined;
   ref: Ref<HTMLDivElement>;
 }>) {
-  const { isCorrect, correctAnswers, rationale } = answer;
+  const { response, isCorrect, correctAnswers, rationale } = answer;
   return (
     <div
       ref={ref}
       tabIndex={-1}
-      className={`mt-6 rounded-lg p-5 outline-none ${isCorrect ? "bg-good-soft" : "bg-miss-soft"}`}
+      className="mt-6 grid justify-items-start gap-4 rounded-lg border border-line bg-white p-5 outline-none"
     >
-      <p className={`text-lg font-bold ${isCorrect ? "text-good" : "text-miss"}`}>
+      <p
+        className={`flex items-center gap-2 font-head text-xl font-bold ${isCorrect ? "text-good" : "text-miss"}`}
+      >
+        <Icon name={isCorrect ? "check" : "close"} className="size-6" />
         {isCorrect ? player.correct : player.incorrect}
       </p>
       {isCorrect ? null : (
-        <p className="mt-1">
-          {player.correctAnswer}{" "}
-          <strong lang="en">{correctAnswers.join(" / ")}</strong>
-        </p>
+        <CorrectedSentence
+          stem={question.stem}
+          wrong={answerTexts(question, [response])[0] ?? response}
+          correctAnswers={correctAnswers}
+        />
       )}
-      <p className="mt-2 leading-relaxed">{rationale}</p>
-      {note ? <p className="mt-2 text-muted">{note}</p> : null}
+      <div>
+        <p className="font-semibold">{player.why}</p>
+        <p className="mt-1 max-w-prose leading-relaxed">{rationale}</p>
+      </div>
+      {note ? (
+        <p className="flex gap-2 text-muted">
+          <Icon name="clock" className="mt-0.5 size-5" />
+          {note}
+        </p>
+      ) : null}
       {isCorrect || !onRetry ? null : (
-        <button type="button" onClick={onRetry} className={`${secondaryButton} mt-4`}>
+        <button type="button" onClick={onRetry} className={secondaryButton}>
           {player.retry}
         </button>
       )}

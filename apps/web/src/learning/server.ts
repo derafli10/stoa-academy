@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { createClient, getAuthConfig, requireAccount } from "@/auth/server";
 import { readAssessments, readAttempt, readAttemptResult } from "./assessment";
 import { readDashboard } from "./dashboard";
@@ -35,8 +35,22 @@ export async function callDatabase(name: string, args: Record<string, unknown> =
 
 export const getDashboard = cache(async () => readDashboard(await callDatabase("get_dashboard")));
 
+/**
+ * For parts of a page that may be missing. Null means unknown, so never show it as zero or empty.
+ */
+export async function orUnknown<Value>(work: Promise<Value>): Promise<Value | null> {
+  try {
+    return await work;
+  } catch (error) {
+    // Redirects are thrown too and must go on.
+    unstable_rethrow(error);
+    console.error("Part of a page is missing", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
 /** The access rules return only the learner's own mistakes. */
-export async function getReviewQueue() {
+export const getReviewQueue = cache(async () => {
   const supabase = await learnerClient();
   const { data, error } = await supabase
     .from("mistake_log")
@@ -44,7 +58,7 @@ export async function getReviewQueue() {
     .not("next_review_at", "is", null);
   if (error) throw new Error(`Could not read the review queue: ${error.code}`);
   return readReviewQueue(data);
-}
+});
 
 export const getAssessments = cache(async (unitCode: string) =>
   readAssessments(await callDatabase("get_assessments", { p_unit_code: unitCode })),

@@ -20,7 +20,7 @@ export function WritingTask({ block, text, onChange }: Props) {
 
   return (
     <>
-      <p lang="en" className="mt-4 text-xl leading-relaxed">
+      <p lang="en" className="reading mt-5">
         {block.prompt}
       </p>
       <Translation text={block.translation} />

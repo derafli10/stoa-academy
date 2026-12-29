@@ -27,3 +27,15 @@ it("lets wide tables scroll with the keyboard", () => {
   const html = renderLegalText("| a | b |\n|---|---|\n| 1 | 2 |");
   expect(html).toMatch(/<div class="table-scroll" tabindex="0"[^>]*><table>[\s\S]*<\/table>\s*<\/div>/);
 });
+
+it("names every table after its own heading", () => {
+  const table = "| a | b |\n|---|---|\n| 1 | 2 |";
+  const names = (html: string) => [...html.matchAll(/aria-label="([^"]*)"/g)].map(([, name]) => name);
+  expect(names(renderLegalText(`# X\n\n## 1. Zorp *baru*\n\n${table}\n\n## 2. Blip\n\n${table}`))).toEqual([
+    "Tabel: 1. Zorp baru",
+    "Tabel: 2. Blip",
+  ]);
+  const privacy = names(readLegalDocument("privacy", directory));
+  expect(privacy.length).toBeGreaterThan(1);
+  expect(new Set(privacy).size).toBe(privacy.length);
+});

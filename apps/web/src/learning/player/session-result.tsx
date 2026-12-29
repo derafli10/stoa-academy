@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import type { Ref } from "react";
-import { primaryButton, secondaryButton, textButton } from "@/components/styles";
+import { LinkHint } from "@/components/link-hint";
+import { nextButton, secondaryButton, sectionTitle, textButton } from "@/components/styles";
 import { questionKeys, type Session } from "@/learning/lesson";
+import { answerTexts } from "@/learning/lesson-data";
 import { scoreOf, type SavedSession } from "@/learning/progress";
 import { id } from "@/messages/id";
+import { AnswerReview } from "./answer-review";
+import { ResultLayout } from "./result-layout";
 
 const { learn, player } = id;
 
@@ -14,6 +18,7 @@ type Props = Readonly<{
   saved: SavedSession;
   hasNext: boolean;
   unitHref: string;
+  reviewHref?: string | undefined;
   headingRef: Ref<HTMLHeadingElement>;
   isOpening: boolean;
   onRepeat: () => void;
@@ -24,6 +29,7 @@ export function SessionResult({
   saved,
   hasNext,
   unitHref,
+  reviewHref,
   headingRef,
   isOpening,
   onRepeat,
@@ -36,72 +42,92 @@ export function SessionResult({
   });
 
   return (
-    <>
-      <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-bold outline-none">
-        {player.doneHeading}
-      </h1>
-      <p lang="en" className="mt-1 text-lg text-muted">
-        {session.title}
-      </p>
-
-      {total > 0 ? (
+    <ResultLayout
+      heading={player.doneHeading}
+      headingRef={headingRef}
+      summary={
         <>
-          <p className="mt-6 text-2xl font-bold text-brand">{player.score(correct, total)}</p>
-          <p className="mt-1 text-muted">{player.scoreNote}</p>
+          <p lang="en" className="mt-1 text-lg text-muted">
+            {session.title}
+          </p>
+          {total > 0 ? (
+            <>
+              <p className="mt-5 font-head text-2xl font-bold text-brand">
+                {player.score(correct, total)}
+              </p>
+              <p className="mt-1 text-muted">{player.scoreNote}</p>
+            </>
+          ) : (
+            <p className="mt-5 text-lg">{player.noScore}</p>
+          )}
         </>
-      ) : (
-        <p className="mt-6 text-lg">{player.noScore}</p>
-      )}
-
+      }
+      nextHeading={player.nextHeading}
+      next={
+        <>
+          <p className="mt-2">
+            {hasNext ? player.nextSessionHint(session.number + 1) : player.lastSessionHint}
+          </p>
+          <Link
+            href={hasNext ? `${unitHref}/${session.number + 1}` : unitHref}
+            className={`${nextButton} mt-4 w-full`}
+          >
+            {hasNext ? player.nextSession : player.backToUnit}
+            <LinkHint />
+          </Link>
+          {hasNext ? (
+            <Link href={unitHref} className={`${textButton} mt-2`}>
+              {player.backToUnit}
+            </Link>
+          ) : null}
+        </>
+      }
+    >
       {wrong.length > 0 ? (
-        <section aria-labelledby="look-again" className="mt-8">
-          <h2 id="look-again" className="text-xl font-bold">
+        <section aria-labelledby="look-again">
+          <h2 id="look-again" className={sectionTitle}>
             {player.reviewAnswers}
           </h2>
           <ul className="mt-3 border-t border-line">
             {wrong.map(({ question, answer }) => (
-              <li key={question.itemKey} className="border-b border-line py-4 last:border-b-0">
-                <p lang="en" className="text-lg">
-                  {question.stem.replace("___", "_____")}
-                </p>
-                <p className="mt-1">
-                  {player.correctAnswer}{" "}
-                  <strong lang="en">{answer.correctAnswers.join(" / ")}</strong>
-                </p>
-                <p className="mt-1 text-muted">{answer.rationale}</p>
-              </li>
+              <AnswerReview
+                key={question.itemKey}
+                question={question}
+                response={answerTexts(question, [answer.response])[0] ?? null}
+                isCorrect={false}
+                correctAnswers={answer.correctAnswers}
+                rationale={answer.rationale}
+              />
             ))}
           </ul>
+          {reviewHref ? (
+            <>
+              <p className="mt-2">{player.toReview}</p>
+              <Link href={reviewHref} className={textButton}>
+                {learn.reviewSchedule}
+              </Link>
+            </>
+          ) : null}
         </section>
       ) : null}
 
       {saved.reflection ? (
-        <section aria-labelledby="note" className="mt-8">
-          <h2 id="note" className="text-xl font-bold">
+        <section aria-labelledby="note">
+          <h2 id="note" className={sectionTitle}>
             {player.yourReflection}
           </h2>
           <p className="mt-2 text-lg break-words whitespace-pre-wrap">{saved.reflection}</p>
         </section>
       ) : null}
 
-      <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-line pt-6">
-        {hasNext ? (
-          <Link href={`${unitHref}/${session.number + 1}`} className={primaryButton}>
-            {player.nextSession}
-          </Link>
-        ) : null}
-        <button
-          type="button"
-          disabled={isOpening}
-          className={secondaryButton}
-          onClick={onRepeat}
-        >
-          {learn.repeat}
-        </button>
-        <Link href={unitHref} className={textButton}>
-          {player.backToUnit}
-        </Link>
-      </div>
-    </>
+      <button
+        type="button"
+        disabled={isOpening}
+        className={`${secondaryButton} justify-self-start`}
+        onClick={onRepeat}
+      >
+        {learn.repeat}
+      </button>
+    </ResultLayout>
   );
 }

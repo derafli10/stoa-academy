@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { primaryButton, secondaryButton, textButton } from "@/components/styles";
+import {
+  column,
+  nextButton,
+  pageTitle,
+  panel,
+  primaryButton,
+  secondaryButton,
+  sectionTitle,
+  stepTitle,
+  textButton,
+} from "@/components/styles";
 import { formatDay } from "@/learning/dashboard";
 import { answerTexts } from "@/learning/lesson-data";
 import type { SavedAnswer } from "@/learning/progress";
@@ -10,7 +20,8 @@ import { errorText, valueOf } from "@/learning/refusals";
 import { startReview, submitReview } from "@/learning/review-actions";
 import type { DueMistake, Review, ReviewQueue } from "@/learning/reviews";
 import { id } from "@/messages/id";
-import { Passage } from "./blocks";
+import { ReadAndAnswer } from "./passage";
+import { PlayerFrame } from "./player-frame";
 import { QuizQuestion } from "./quiz-question";
 import { useHeadingFocus } from "./use-heading-focus";
 import { useRequestId } from "./use-request-id";
@@ -61,29 +72,29 @@ export function ReviewPlayer({ queue, timeZone }: Readonly<{ queue: ReviewQueue;
   if (!round) {
     const { due, upcoming } = queue;
     return (
-      <>
-        <h1 className="text-3xl font-bold">{text.heading}</h1>
+      <div className={column}>
+        <h1 className={pageTitle}>{text.heading}</h1>
         {due.length > 0 ? (
-          <>
-            <p className="mt-4 text-lg">{text.ready(due.length)}</p>
-            <p className="mt-2 text-muted">{text.how}</p>
+          <div className={`${panel} mt-6`}>
+            <p className="font-head text-xl font-bold">{text.ready(due.length)}</p>
+            <p className="mt-2 max-w-prose">{text.how}</p>
             <button
               type="button"
               disabled={isLoading}
-              className={`${primaryButton} mt-6`}
+              className={`${nextButton} mt-6 max-sm:w-full`}
               onClick={() =>
                 load({ mistakes: due, position: 0, review: null, answered: null, correct: 0, total: 0 })
               }
             >
               {isLoading ? player.opening : text.start}
             </button>
-          </>
+          </div>
         ) : (
           <p className="mt-4 text-lg">{upcoming.length > 0 ? text.noneToday : text.none}</p>
         )}
         {upcoming.length > 0 ? (
           <section aria-labelledby="upcoming" className="mt-10">
-            <h2 id="upcoming" className="text-xl font-bold">
+            <h2 id="upcoming" className={sectionTitle}>
               {text.upcoming}
             </h2>
             <ul className="mt-3 border-t border-line">
@@ -99,10 +110,10 @@ export function ReviewPlayer({ queue, timeZone }: Readonly<{ queue: ReviewQueue;
             </ul>
           </section>
         ) : null}
-        <Link href="/belajar" className={`${textButton} mt-8 inline-block`}>
+        <Link href="/belajar" className={`${textButton} mt-8`}>
           {text.back}
         </Link>
-      </>
+      </div>
     );
   }
 
@@ -110,49 +121,65 @@ export function ReviewPlayer({ queue, timeZone }: Readonly<{ queue: ReviewQueue;
   const mistake = mistakes[position];
   if (!mistake) {
     return (
-      <>
-        <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-bold outline-none">
+      <div className={column}>
+        <h1 ref={headingRef} tabIndex={-1} className={pageTitle}>
           {text.doneHeading}
         </h1>
         {total > 0 ? (
-          <p className="mt-6 text-2xl font-bold text-brand">{player.score(correct, total)}</p>
+          <p className="mt-6 font-head text-2xl font-bold text-brand">{player.score(correct, total)}</p>
         ) : null}
         <p className="mt-2 text-muted">{text.doneNote}</p>
         <Link href="/belajar" className={`${primaryButton} mt-8`}>
           {text.back}
         </Link>
-      </>
+      </div>
     );
   }
 
   const isLast = position === mistakes.length - 1;
   return (
-    <>
-      <div className="flex items-center justify-between gap-4">
-        <p id="step" className="text-muted">
-          {text.step(position + 1, mistakes.length)}
-        </p>
-        <Link href="/belajar" className={textButton}>
-          {text.exit}
-        </Link>
-      </div>
-      <progress
-        aria-labelledby="step"
-        value={position + 1}
-        max={mistakes.length}
-        className="progress-bar mt-1 block w-full"
-      />
+    <PlayerFrame
+      step={text.step(position + 1, mistakes.length)}
+      value={position + 1}
+      max={mistakes.length}
+      exitHref="/belajar"
+      exitText={text.exit}
+      isWide={review?.passage !== undefined}
+      actions={
+        <>
+          {error ? (
+            <button
+              type="button"
+              disabled={isLoading}
+              className={secondaryButton}
+              onClick={() => load(round)}
+            >
+              {player.retry}
+            </button>
+          ) : (
+            <span />
+          )}
+          <button
+            type="button"
+            disabled={isLoading}
+            className={answered ? primaryButton : secondaryButton}
+            onClick={() => advance(round)}
+          >
+            {isLoading ? player.opening : !answered ? player.skip : isLast ? text.finish : player.next}
+          </button>
+        </>
+      }
+    >
       <h1
         ref={headingRef}
         key={mistake.mistakeId}
         tabIndex={-1}
-        className="mt-8 text-2xl font-bold outline-none"
+        className={stepTitle}
       >
         {mistake.label}
       </h1>
       {review ? (
-        <>
-          {review.passage ? <Passage text={review.passage} /> : null}
+        <ReadAndAnswer passage={review.passage}>
           <QuizQuestion
             key={review.reviewId}
             question={review.question}
@@ -191,35 +218,13 @@ export function ReviewPlayer({ queue, timeZone }: Readonly<{ queue: ReviewQueue;
               return { isMistake: false };
             }}
           />
-        </>
+        </ReadAndAnswer>
       ) : null}
       {error ? (
         <p role="alert" className="mt-4 font-semibold text-miss">
           {error}
         </p>
       ) : null}
-      <div className="mt-10 flex flex-wrap justify-between gap-4 border-t border-line pt-6">
-        {error ? (
-          <button
-            type="button"
-            disabled={isLoading}
-            className={secondaryButton}
-            onClick={() => load(round)}
-          >
-            {player.retry}
-          </button>
-        ) : (
-          <span />
-        )}
-        <button
-          type="button"
-          disabled={isLoading}
-          className={answered ? primaryButton : secondaryButton}
-          onClick={() => advance(round)}
-        >
-          {isLoading ? player.opening : !answered ? player.skip : isLast ? text.finish : player.next}
-        </button>
-      </div>
-    </>
+    </PlayerFrame>
   );
 }

@@ -1,17 +1,25 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Brand } from "@/components/brand";
+import { Main, SkipLink } from "@/components/page-frame";
+import { textButton } from "@/components/styles";
 import { id } from "@/messages/id";
 
 export default function SampleLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <div className="mx-auto max-w-3xl px-5 pb-16 sm:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-line py-4">
-        <Link href="/contoh" className="py-2 text-lg font-bold text-brand">
-          {id.meta.title}
+    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 sm:px-8">
+      <SkipLink />
+      <header
+        data-site-chrome
+        className="flex flex-wrap items-center justify-between gap-x-6 border-b border-line py-3"
+      >
+        <Brand href="/contoh" />
+        <Link href="/masuk" className={textButton}>
+          {id.login.heading}
         </Link>
-        <p className="text-sm text-muted">{id.learn.demo}</p>
+        <p className="basis-full text-sm text-muted">{id.learn.demo}</p>
       </header>
-      <main className="pt-8">{children}</main>
+      <Main>{children}</Main>
     </div>
   );
 }

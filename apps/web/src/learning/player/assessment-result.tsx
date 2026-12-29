@@ -1,9 +1,12 @@
 import Link from "next/link";
 import type { Ref } from "react";
-import { primaryButton, textButton } from "@/components/styles";
-import type { AttemptResult, ResultQuestion } from "@/learning/assessment";
+import { LinkHint } from "@/components/link-hint";
+import { nextButton, sectionTitle, textButton } from "@/components/styles";
+import type { AttemptResult } from "@/learning/assessment";
 import { id } from "@/messages/id";
-import { Passage } from "./blocks";
+import { AnswerReview } from "./answer-review";
+import { Passage } from "./passage";
+import { ResultLayout } from "./result-layout";
 
 const { assessment: text, learn, player } = id;
 
@@ -26,15 +29,38 @@ export function AssessmentResult({ form, result, nextForm, unitHref, headingRef 
   );
 
   return (
-    <>
-      <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-bold outline-none">
-        {text.resultHeading(form)}
-      </h1>
-      <p className="mt-6 text-2xl font-bold text-brand">{player.score(rawScore, maxScore)}</p>
-      <p className="mt-1 text-muted">{text.resultNote}</p>
-
-      <section aria-labelledby="by-domain" className="mt-8">
-        <h2 id="by-domain" className="text-xl font-bold">
+    <ResultLayout
+      heading={text.resultHeading(form)}
+      headingRef={headingRef}
+      summary={
+        <>
+          <p className="mt-5 font-head text-2xl font-bold text-brand">
+            {player.score(rawScore, maxScore)}
+          </p>
+          <p className="mt-1 text-muted">{text.resultNote}</p>
+        </>
+      }
+      nextHeading={text.nextHeading}
+      next={
+        <>
+          {nextForm ? <p className="mt-2 font-semibold">{nextForm}</p> : null}
+          {hasGrammarMiss ? (
+            <div className="mt-2">
+              <p>{text.toReview}</p>
+              <Link href="/belajar/ulang" className={textButton}>
+                {learn.reviewSchedule}
+              </Link>
+            </div>
+          ) : null}
+          <Link href={unitHref} className={`${nextButton} mt-4 w-full`}>
+            {text.backToUnit}
+            <LinkHint />
+          </Link>
+        </>
+      }
+    >
+      <section aria-labelledby="by-domain">
+        <h2 id="by-domain" className={sectionTitle}>
           {text.byDomain}
         </h2>
         <dl className="mt-3 border-t border-line">
@@ -61,18 +87,8 @@ export function AssessmentResult({ form, result, nextForm, unitHref, headingRef 
         </dl>
       </section>
 
-      {hasGrammarMiss ? (
-        <p className="mt-6">
-          {text.toReview}{" "}
-          <Link href="/belajar/ulang" className={textButton}>
-            {learn.reviewSchedule}
-          </Link>
-        </p>
-      ) : null}
-      {nextForm ? <p className="mt-2">{nextForm}</p> : null}
-
-      <section aria-labelledby="explanations" className="mt-10">
-        <h2 id="explanations" className="text-xl font-bold">
+      <section aria-labelledby="explanations">
+        <h2 id="explanations" className={sectionTitle}>
           {text.explanations}
         </h2>
         {explained.map(({ domain, passages, questions }) => (
@@ -81,55 +97,16 @@ export function AssessmentResult({ form, result, nextForm, unitHref, headingRef 
               {text.domains[domain]}
             </h3>
             {passages.map((passage) => (
-              <Passage key={passage} text={passage} />
+              <Passage key={passage} text={passage} className="mt-3" />
             ))}
-            <ul className="mt-2">
+            <ul>
               {questions.map((question) => (
-                <Explanation key={question.itemVersionId} {...question} />
+                <AnswerReview key={question.itemVersionId} {...question} />
               ))}
             </ul>
           </section>
         ))}
       </section>
-
-      <Link href={unitHref} className={`${primaryButton} mt-10`}>
-        {text.backToUnit}
-      </Link>
-    </>
-  );
-}
-
-function Explanation({
-  question,
-  response,
-  isCorrect,
-  correctAnswers,
-  rationale,
-}: ResultQuestion) {
-  return (
-    <li className="border-b border-line py-4 last:border-b-0">
-      <p lang="en" className="text-lg">
-        {question.stem.replace("___", "_____")}
-      </p>
-      <p className="mt-1">
-        {text.yourAnswer}{" "}
-        {response === null ? (
-          text.noAnswer
-        ) : (
-          <>
-            <strong lang="en">{response}</strong>{" "}
-            <span className={`font-semibold ${isCorrect ? "text-good" : "text-miss"}`}>
-              {isCorrect ? player.correct : player.incorrect}
-            </span>
-          </>
-        )}
-      </p>
-      {isCorrect ? null : (
-        <p className="mt-1">
-          {player.correctAnswer} <strong lang="en">{correctAnswers.join(" / ")}</strong>
-        </p>
-      )}
-      <p className="mt-1 text-muted">{rationale}</p>
-    </li>
+    </ResultLayout>
   );
 }

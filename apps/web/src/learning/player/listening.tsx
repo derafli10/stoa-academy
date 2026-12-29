@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { primaryButton, secondaryButton, textButton } from "@/components/styles";
+import { primaryButton, secondaryButton } from "@/components/styles";
 import { id } from "@/messages/id";
+import { Disclosure } from "./blocks";
 
 const { player } = id;
 
@@ -70,7 +71,7 @@ export function Listening({ intro, script }: Readonly<{ intro: string; script: s
         <p role="status" className="mt-4 text-lg">
           {player.noVoice}
         </p>
-        <p lang="en" className="mt-4 rounded-lg border border-line bg-white p-5 text-lg leading-relaxed">
+        <p lang="en" className="reading mt-4 rounded-lg border border-line bg-white p-5">
           {script}
         </p>
       </>
@@ -79,7 +80,7 @@ export function Listening({ intro, script }: Readonly<{ intro: string; script: s
 
   return (
     <>
-      <p className="mt-4 text-lg leading-relaxed">{intro}</p>
+      <p className="mt-4 max-w-prose text-lg leading-relaxed">{intro}</p>
       {state === "playing" ? (
         <button
           type="button"
@@ -94,12 +95,11 @@ export function Listening({ intro, script }: Readonly<{ intro: string; script: s
         </button>
       )}
       <p className="mt-3 text-muted">{player.deviceVoice}</p>
-      <details className="mt-6">
-        <summary className={`${textButton} inline-block`}>{player.showScript}</summary>
-        <p lang="en" className="mt-1 text-lg leading-relaxed">
+      <Disclosure label={player.showScript}>
+        <p lang="en" className="reading">
           {script}
         </p>
-      </details>
+      </Disclosure>
     </>
   );
 }

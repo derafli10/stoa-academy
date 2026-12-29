@@ -6,6 +6,8 @@ export type PlayerControls = Readonly<{
   /** Null when the session was never started. */
   saved: SavedSession | null;
   unitHref: string;
+  /** Missing in the sample, which has no review page. */
+  reviewHref?: string;
   /** Resumes the open session or starts again. */
   open: () => Promise<void>;
   goToStep: (step: number) => void;
