@@ -45,6 +45,7 @@ export function AccountPlayer({ lesson: opened, unitCode, learnerId }: Props) {
 
   const controls: PlayerControls = {
     unitHref: `/belajar/${unitCode}`,
+    reviewHref: "/belajar/ulang",
     saved: run?.saved ?? null,
     async open() {
       setLesson(valueOf(await startSession({ sessionId, unitCode, number: session.number })));

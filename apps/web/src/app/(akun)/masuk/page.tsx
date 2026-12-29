@@ -5,7 +5,14 @@ import { redirect } from "next/navigation";
 import { startGoogleLogin } from "@/auth/actions";
 import { isInAppBrowser, parseLoginNotice } from "@/auth/rules";
 import { getAccount } from "@/auth/server";
-import { textButton, textLink } from "@/components/styles";
+import {
+  notice as noticeBox,
+  pageTitle,
+  panel,
+  primaryButton,
+  textButton,
+  textLink,
+} from "@/components/styles";
 import { SubmitButton } from "@/components/submit-button";
 import { id } from "@/messages/id";
 import { CopyAddress } from "./copy-address";
@@ -28,19 +35,18 @@ export default async function LoginPage({ searchParams }: Props) {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">{login.heading}</h1>
+      <h1 className={pageTitle}>{login.heading}</h1>
       {notice ? (
-        <p role="status" className="mt-4 rounded-lg border border-line bg-white p-4">
+        <p role="status" className={`${noticeBox} mt-5`}>
           {login.notices[notice]}
         </p>
       ) : null}
       <p className="mt-4 text-lg leading-relaxed">{login.intro}</p>
-      <p className="mt-3 text-lg leading-relaxed">{login.adultsOnly}</p>
 
       {isConfigured ? (
         <>
           {isInAppBrowser(requestHeaders.get("user-agent")) ? (
-            <section aria-labelledby="in-app" className="mt-6 rounded-lg bg-sun/25 p-5">
+            <section aria-labelledby="in-app" className={`${panel} mt-6 sm:p-6`}>
               <h2 id="in-app" className="text-lg font-bold">
                 {login.inAppHeading}
               </h2>
@@ -48,23 +54,32 @@ export default async function LoginPage({ searchParams }: Props) {
               <CopyAddress />
             </section>
           ) : null}
-          <p className="mt-6">
-            {login.data} {login.readFirst}{" "}
-            <Link href="/privasi" className={textLink}>
-              {id.legal.privacy}
-            </Link>
-            .
-          </p>
-          <form action={startGoogleLogin} className="mt-6">
-            <SubmitButton pendingText={login.opening}>{login.google}</SubmitButton>
-          </form>
+          <div className="mt-6 rounded-2xl border border-line bg-white p-5 sm:p-7">
+            <p className="font-semibold">{login.adultsOnly}</p>
+            <h2 className="mt-5 text-base font-semibold">{login.dataHeading}</h2>
+            <p className="mt-1">
+              {login.data} {login.readFirst}{" "}
+              <Link href="/privasi" className={textLink}>
+                {id.legal.privacy}
+              </Link>
+              .
+            </p>
+            <form action={startGoogleLogin} className="mt-6">
+              <SubmitButton className={`${primaryButton} w-full`} pendingText={login.opening}>
+                {login.google}
+              </SubmitButton>
+            </form>
+          </div>
         </>
       ) : (
-        <p role="status" className="mt-8 rounded-lg border border-line bg-white p-4">
-          {login.notConfigured}
-        </p>
+        <>
+          <p className="mt-3 text-lg leading-relaxed">{login.adultsOnly}</p>
+          <p role="status" className={`${noticeBox} mt-6`}>
+            {login.notConfigured}
+          </p>
+        </>
       )}
-      <Link href="/contoh" className={`${textButton} mt-6 inline-block`}>
+      <Link href="/contoh" className={`${textButton} mt-6`}>
         {id.home.tryDemo}
       </Link>
     </>

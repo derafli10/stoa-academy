@@ -2,7 +2,19 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { primaryButton, secondaryButton, textButton } from "@/components/styles";
+import { Icon } from "@/components/icons";
+import {
+  column,
+  nextButton,
+  notice,
+  pageTitle,
+  panel,
+  primaryButton,
+  secondaryButton,
+  stepTitle,
+  textButton,
+  textLink,
+} from "@/components/styles";
 import {
   firstOpenSection,
   type Assessment,
@@ -14,7 +26,8 @@ import { errorText, valueOf } from "@/learning/refusals";
 import { id } from "@/messages/id";
 import { AnswerField } from "./answer-field";
 import { AssessmentResult } from "./assessment-result";
-import { Passage } from "./blocks";
+import { ReadAndAnswer } from "./passage";
+import { PlayerFrame } from "./player-frame";
 import { useHeadingFocus } from "./use-heading-focus";
 import { useRequestId } from "./use-request-id";
 import { useSavedAnswers } from "./use-saved-answers";
@@ -84,22 +97,27 @@ function Intro({
   const [error, setError] = useState<string | null>(null);
   const [isStarting, startStarting] = useTransition();
   return (
-    <>
-      <p className="font-semibold text-brand">{text.heading}</p>
-      <h1 className="mt-1 text-3xl font-bold">{text.form(assessment.form)}</h1>
-      <p className="mt-6 text-lg">{text.intro(assessment.questionCount)}</p>
-      <ul className="mt-4 list-disc space-y-2 pl-6">
-        {text.rules.map((rule) => (
-          <li key={rule}>{rule}</li>
-        ))}
-      </ul>
-      {hasOpenSessions ? <p className="mt-6 rounded-lg bg-sun/20 p-4">{text.sessionsFirst}</p> : null}
-      <Alert>{error}</Alert>
-      <div className="mt-8 flex flex-wrap items-center gap-6">
+    <div className={column}>
+      <Link href={unitHref} className={textButton}>
+        {text.backToUnit}
+      </Link>
+      <h1 className={`${pageTitle} mt-4`}>
+        {text.heading}: {text.form(assessment.form)}
+      </h1>
+      <p className="mt-4 text-lg">{text.intro(assessment.questionCount)}</p>
+      <div className={`${panel} mt-6`}>
+        <ul className="grid gap-3">
+          {text.rules.map((rule) => (
+            <li key={rule} className="flex gap-2.5">
+              <Icon name="check" className="mt-0.5 size-5 text-brand" />
+              {rule}
+            </li>
+          ))}
+        </ul>
         <button
           type="button"
           disabled={isStarting}
-          className={primaryButton}
+          className={`${nextButton} mt-6 max-sm:w-full`}
           onClick={() => {
             if (isStarting) return;
             setError(null);
@@ -116,11 +134,10 @@ function Intro({
         >
           {isStarting ? text.starting : text.start}
         </button>
-        <Link href={unitHref} className={textButton}>
-          {text.backToUnit}
-        </Link>
       </div>
-    </>
+      {hasOpenSessions ? <p className={`${notice} mt-6`}>{text.sessionsFirst}</p> : null}
+      <Alert>{error}</Alert>
+    </div>
   );
 }
 
@@ -148,111 +165,108 @@ function Sections({
   };
 
   return (
-    <>
-      <div className="flex items-center justify-between gap-4">
-        <p id="step" className="text-muted">
-          {text.form(form)}. {text.part(step + 1, total)}
-        </p>
-        <Link href={unitHref} className={textButton}>
-          {text.exit}
-        </Link>
-      </div>
-      <progress
-        aria-labelledby="step"
-        value={step + 1}
-        max={total}
-        className="progress-bar mt-1 block w-full"
-      />
-
-      <div className="mt-8 min-h-80">
-        {section ? (
-          <>
-            <h1
-              ref={headingRef}
-              key={step}
-              lang="en"
-              tabIndex={-1}
-              className="text-2xl font-bold outline-none"
-            >
-              {text.domains[section.domain]}
-            </h1>
-            {section.isScorable ? (
-              <>
-                {section.passage === undefined ? null : <Passage text={section.passage} />}
-                {section.questions.map(({ itemVersionId, question }, index) => (
-                  <fieldset
-                    key={itemVersionId}
-                    className="mt-10 first-of-type:mt-8"
-                  >
-                    <AnswerField
-                      question={question}
-                      number={firstNumber + index}
-                      hasInstruction={
-                        question.instruction !== section.questions[index - 1]?.question.instruction
-                      }
-                      response={answers.get(itemVersionId) ?? ""}
-                      onChange={(response) =>
-                        saved.answer(itemVersionId, response, question.options === undefined)
-                      }
-                    />
-                  </fieldset>
-                ))}
-              </>
-            ) : (
-              <p className="mt-4 text-lg">{text.noRecording}</p>
-            )}
-          </>
-        ) : (
-          <SendStep
-            attempt={attempt}
-            answers={answers}
-            headingRef={headingRef}
-            onOpen={move}
-            onSend={async (requestId) => {
-              setMoving(true);
-              try {
-                await saved.flush();
-                valueOf(await submitAssessment({ requestId, attemptId }));
-              } catch (cause) {
-                setMoving(false);
-                throw cause;
-              }
-              window.scrollTo({ top: 0 });
-            }}
-          />
-        )}
-      </div>
-
-      <div role="status" className="mt-6 min-h-6">
-        {state === null ? null : state === "failed" ? (
-          <p className="font-semibold text-miss">
-            {errorText(saved.error, text.saveState.failed)}{" "}
-            {saved.canRetry ? (
-              <button type="button" className={textButton} onClick={saved.saveNow}>
-                {text.saveAgain}
-              </button>
-            ) : null}
-          </p>
-        ) : (
-          <p className="text-muted">{text.saveState[state]}</p>
-        )}
-      </div>
-
-      <div className="mt-4 flex justify-between gap-4 border-t border-line pt-6">
-        {step > 0 ? (
-          <button type="button" className={secondaryButton} onClick={() => move(step - 1)}>
-            {player.back}
-          </button>
-        ) : (
-          <span />
-        )}
-        {section ? (
-          <button type="button" className={primaryButton} onClick={() => move(step + 1)}>
-            {player.next}
-          </button>
-        ) : null}
-      </div>
-    </>
+    <PlayerFrame
+      step={`${text.form(form)}. ${text.part(step + 1, total)}`}
+      value={step + 1}
+      max={total}
+      exitHref={unitHref}
+      exitText={text.exit}
+      isWide={section?.passage !== undefined}
+      status={
+        <div role="status" className="mb-2 min-h-6">
+          {state === null ? null : state === "failed" ? (
+            <p className="font-semibold text-miss">
+              {errorText(saved.error, text.saveState.failed)}{" "}
+              {saved.canRetry ? (
+                <button type="button" className={textLink} onClick={saved.saveNow}>
+                  {text.saveAgain}
+                </button>
+              ) : null}
+            </p>
+          ) : (
+            <p className="text-muted">{text.saveState[state]}</p>
+          )}
+        </div>
+      }
+      actions={
+        <>
+          {step > 0 ? (
+            <button type="button" className={secondaryButton} onClick={() => move(step - 1)}>
+              {player.back}
+            </button>
+          ) : (
+            <span />
+          )}
+          {section ? (
+            <button type="button" className={primaryButton} onClick={() => move(step + 1)}>
+              {player.next}
+            </button>
+          ) : null}
+        </>
+      }
+    >
+      {section ? (
+        <>
+          <h1
+            ref={headingRef}
+            key={step}
+            lang="en"
+            tabIndex={-1}
+            className={stepTitle}
+          >
+            {text.domains[section.domain]}
+          </h1>
+          {section.isScorable ? (
+            <ReadAndAnswer passage={section.passage}>
+              {section.questions.map(({ itemVersionId, question }, index) => (
+                <fieldset
+                  key={itemVersionId}
+                  className="mt-10 first-of-type:mt-5"
+                >
+                  <AnswerField
+                    question={question}
+                    number={firstNumber + index}
+                    hasInstruction={
+                      question.instruction !== section.questions[index - 1]?.question.instruction
+                    }
+                    response={answers.get(itemVersionId) ?? ""}
+                    onChange={(response) =>
+                      saved.answer(itemVersionId, response, question.options === undefined)
+                    }
+                  />
+                </fieldset>
+              ))}
+            </ReadAndAnswer>
+          ) : (
+            <div className={`${notice} mt-5 flex gap-4 p-5 sm:p-6`}>
+              <Icon name="headphones" className="mt-0.5 size-7 text-muted" />
+              <div>
+                <p className="text-lg font-semibold">{text.noRecordingHeading}</p>
+                <p className="mt-1 max-w-prose">{text.noRecording}</p>
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <SendStep
+          attempt={attempt}
+          answers={answers}
+          headingRef={headingRef}
+          onOpen={move}
+          onSend={async (requestId) => {
+            setMoving(true);
+            try {
+              await saved.flush();
+              valueOf(await submitAssessment({ requestId, attemptId }));
+            } catch (cause) {
+              setMoving(false);
+              throw cause;
+            }
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      )}
+    </PlayerFrame>
   );
 }
 
@@ -285,7 +299,7 @@ function SendStep({
 
   return (
     <>
-      <h1 ref={headingRef} key="send" tabIndex={-1} className="text-2xl font-bold outline-none">
+      <h1 ref={headingRef} key="send" tabIndex={-1} className={stepTitle}>
         {text.sendHeading}
       </h1>
       <p className="mt-4 text-lg">{text.answered(total - empty, total)}</p>

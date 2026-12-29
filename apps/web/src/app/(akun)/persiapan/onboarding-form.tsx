@@ -47,7 +47,7 @@ export function OnboardingForm() {
       </ul>
       <p className="mt-3 text-muted">{onboarding.unfinished}</p>
 
-      <label className="mt-6 flex cursor-pointer items-start gap-3 text-lg">
+      <label className="mt-6 flex min-h-11 cursor-pointer items-start gap-3 text-lg">
         <input
           type="checkbox"
           name="isAdult"

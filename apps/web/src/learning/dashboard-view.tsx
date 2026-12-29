@@ -1,106 +1,122 @@
 import Link from "next/link";
-import { primaryButton, secondaryButton, textButton } from "@/components/styles";
-import { formatDay, nextSession, type Reviews, type SessionSummary } from "@/learning/dashboard";
+import type { ReactNode } from "react";
+import { sectionTitle, textButton } from "@/components/styles";
+import type { Assessment } from "@/learning/assessment";
+import { formatDay, type Reviews, type SessionSummary } from "@/learning/dashboard";
 import { hasDueReview } from "@/learning/reviews";
 import { id } from "@/messages/id";
-
-const cardButton =
-  "mt-6 inline-flex min-h-12 items-center rounded-lg bg-sun px-5 py-2 font-semibold text-ink " +
-  "hover:bg-sun/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white";
+import { nextAction } from "./next-action";
+import { NextPanel } from "./next-panel";
+import { SessionList } from "./session-list";
+import { Stoa } from "./stoa";
+import { UnitProgress } from "./unit-progress";
 
 type Props = Readonly<{
+  title: string;
   sessions: readonly SessionSummary[];
   unitHref: string;
   reviews: Reviews;
   timeZone?: string;
   /** Missing in the sample, which has no review page. */
   reviewHref?: string;
-  /** Set when the sessions are done and the Unit Assessment is the next step. */
-  assessmentHref?: string | undefined;
+  /** Null when the tests could not be loaded. Empty when the unit has none. */
+  assessments: readonly Assessment[] | null;
+  /** Null when something is due but the number is unknown. */
+  dueReviews: number | null;
+  /** The list of tests, or why there is none. */
+  assessmentList: ReactNode;
 }>;
 
-export function DashboardView({ sessions, unitHref, reviews, timeZone, reviewHref, assessmentHref }: Props) {
-  const { learn } = id;
-  const next = nextSession(sessions);
-  const isDue = hasDueReview(reviews.nextAt);
-  const done = sessions.filter(({ status }) => status === "completed").length;
+export function DashboardView(props: Props) {
+  const { title, sessions, unitHref, timeZone, reviewHref, assessments, dueReviews } = props;
+  const { assessment, learn } = id;
+  const action = nextAction({ sessions, assessments, dueReviews });
+  const then =
+    action.kind === "review" ? nextAction({ sessions, assessments, dueReviews: 0 }) : undefined;
 
   return (
     <>
-      <section aria-labelledby="continue" className="mt-6 rounded-xl bg-brand p-6 text-white sm:p-8">
-        <h2 id="continue" className="font-semibold">
-          {learn.continueHeading}
-        </h2>
-        {next ? (
-          <>
-            <p lang="en" className="mt-2 text-2xl font-bold sm:text-3xl">
-              {next.title}
-            </p>
-            <p className="mt-1">
-              {learn.sessionNumber(next.number)}: {next.focus}. {learn.minutes(next.minutes)}.
-            </p>
-            <Link
-              href={`${unitHref}/${next.number}`}
-              className={cardButton}
-            >
-              {next.status === "in_progress" ? learn.resume : learn.start}
-            </Link>
-          </>
-        ) : (
-          <>
-            <p className="mt-2 text-2xl font-bold">{learn.allDone}</p>
-            <p className="mt-1">{assessmentHref ? learn.assessmentNext : learn.allDoneHint}</p>
-            {assessmentHref ? (
-              <Link href={assessmentHref} className={cardButton}>
-                {learn.assessmentOpen}
-              </Link>
-            ) : null}
-          </>
-        )}
-      </section>
-
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p id="sessions-done" className="font-semibold">
-            {learn.sessionsDone(done, sessions.length)}
-          </p>
-          <progress
-            aria-labelledby="sessions-done"
-            value={done}
-            max={sessions.length}
-            className="progress-bar mt-2 block w-56"
+      <NextPanel
+        action={action}
+        then={then}
+        unitHref={unitHref}
+        timeZone={timeZone}
+        reviewHref={reviewHref}
+      >
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 md:block">
+          <Stoa
+            sessions={sessions.map(({ status }) => status)}
+            tests={(assessments ?? []).map(({ status }) => status)}
+            className="w-28 md:mb-4 md:w-full md:max-w-60"
           />
+          <div className="min-w-0 flex-1 basis-40">
+            <UnitProgress sessions={sessions} />
+          </div>
         </div>
-        <Link href={unitHref} className={next ? textButton : primaryButton}>
-          {learn.openUnit}
-        </Link>
-      </div>
+      </NextPanel>
 
-      <section aria-labelledby="review" className="mt-10">
-        <h2 id="review" className="text-xl font-bold">
-          {learn.reviewHeading}
-        </h2>
-        {reviews.nextAt === null ? (
-          <p className="mt-2 text-muted">{learn.reviewNone}</p>
-        ) : (
-          <>
-            <p className="mt-2">
-              {isDue
-                ? learn.reviewDue
-                : learn.reviewSome(reviews.count, formatDay(reviews.nextAt, timeZone))}{" "}
-              {reviewHref ? null : <span className="text-muted">{learn.reviewLater}</span>}
-            </p>
-            {reviewHref ? (
-              <Link
-                href={reviewHref}
-                className={isDue ? `${secondaryButton} mt-3` : `${textButton} inline-block`}
-              >
-                {isDue ? learn.reviewNow : learn.reviewSchedule}
-              </Link>
-            ) : null}
-          </>
-        )}
-      </section>
+      <div className="mt-12 grid gap-12 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <section aria-labelledby="unit">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6">
+            <h2 id="unit" lang="en" className={sectionTitle}>
+              {title}
+            </h2>
+            <Link href={unitHref} className={textButton}>
+              {learn.openUnit}
+            </Link>
+          </div>
+          <SessionList sessions={sessions} unitHref={unitHref} />
+        </section>
+        <div className="grid content-start gap-10 md:pt-2">
+          <section aria-labelledby="review">
+            <h2 id="review" className={sectionTitle}>
+              {learn.reviewHeading}
+            </h2>
+            <ReviewStatus {...props} />
+          </section>
+          <section aria-labelledby="assessment">
+            <h2 id="assessment" className={sectionTitle}>
+              {assessment.heading}
+            </h2>
+            {props.assessmentList}
+          </section>
+        </div>
+      </div>
     </>
+  );
+}
+
+function ReviewStatus({ reviews, timeZone, reviewHref }: Props) {
+  const { learn } = id;
+  if (reviews.nextAt === null) return <p className="mt-2 text-muted">{learn.reviewNone}</p>;
+  return (
+    <>
+      <p className="mt-2">
+        {hasDueReview(reviews.nextAt)
+          ? learn.reviewDue
+          : learn.reviewSome(reviews.count, formatDay(reviews.nextAt, timeZone))}{" "}
+        {reviewHref ? null : <span className="text-muted">{learn.reviewLater}</span>}
+      </p>
+      {reviewHref ? (
+        <Link href={reviewHref} className={textButton}>
+          {learn.reviewSchedule}
+        </Link>
+      ) : null}
+    </>
+  );
+}
+
+/** Holds the place of the dashboard. It shows no numbers, because none are known yet. */
+export function DashboardLoading() {
+  return (
+    <div role="status">
+      <p className="text-muted">{id.learn.loading}</p>
+      <div aria-hidden="true" className="mt-4 h-72 rounded-2xl bg-sage" />
+      <div aria-hidden="true" className="mt-12 grid gap-4">
+        {[1, 2, 3].map((line) => (
+          <div key={line} className="h-14 rounded-lg bg-line/50" />
+        ))}
+      </div>
+    </div>
   );
 }

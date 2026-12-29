@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { LinkHint } from "@/components/link-hint";
+import { StatusLabel } from "@/components/status-label";
+import { row } from "@/components/styles";
 import type { Assessment } from "@/learning/assessment";
 import { formatDay } from "@/learning/dashboard";
 import { id } from "@/messages/id";
@@ -6,9 +9,12 @@ import { id } from "@/messages/id";
 const { assessment: text } = id;
 
 type Props = Readonly<{
-  assessments: readonly Assessment[];
+  /** Null when the tests could not be loaded, which is not the same as having none. */
+  assessments: readonly Assessment[] | null;
   unitHref: string;
   timeZone: string;
+  /** The test to do next, which stands out. */
+  current?: string | undefined;
 }>;
 
 export const assessmentHref = (unitHref: string, form: string) =>
@@ -21,33 +27,39 @@ export function lockedText({ form, opensAt }: Assessment, timeZone: string): str
     : text.opensOn(formatDay(opensAt, timeZone));
 }
 
-export function AssessmentList({ assessments, unitHref, timeZone }: Props) {
+export function AssessmentList({ assessments, unitHref, timeZone, current }: Props) {
+  if (!assessments) return <p className="mt-2 text-muted">{text.unknown}</p>;
   if (assessments.length === 0) return <p className="mt-2 text-muted">{text.none}</p>;
   return (
     <ul className="mt-3 border-t border-line">
       {assessments.map((assessment) => {
         const { form, status, rawScore, maxScore } = assessment;
+        const name = <span className="grow text-lg font-semibold">{text.form(form)}</span>;
         return (
           <li key={form} className="border-b border-line">
             {status === "locked" ? (
-              <div className="flex flex-wrap justify-between gap-x-6 py-4">
-                <span className="text-lg font-semibold">{text.form(form)}</span>
-                <span className="text-muted">{lockedText(assessment, timeZone)}</span>
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-4">
+                {name}
+                <StatusLabel status="locked">{lockedText(assessment, timeZone)}</StatusLabel>
               </div>
             ) : (
               <Link
                 href={assessmentHref(unitHref, form)}
-                className="flex flex-wrap justify-between gap-x-6 py-4 hover:bg-brand/5 focus-visible:outline-3 focus-visible:outline-brand"
+                className={`${row} ${form === current ? "bg-sage px-4 sm:-mx-4" : ""}`}
               >
-                <span className="text-lg font-semibold">{text.form(form)}</span>
-                <span
-                  className={status === "not_started" ? "text-muted" : "font-semibold text-brand"}
-                >
+                {name}
+                <StatusLabel status={status}>
                   {text.status[status]}
                   {status === "completed" && rawScore !== null && maxScore !== null
                     ? `, ${text.domainScore(rawScore, maxScore)}`
                     : null}
-                </span>
+                </StatusLabel>
+                {form === current ? (
+                  <span className="inline-flex min-h-11 basis-full items-center font-semibold text-brand underline underline-offset-4">
+                    {status === "in_progress" ? text.resume : text.start}
+                  </span>
+                ) : null}
+                <LinkHint />
               </Link>
             )}
           </li>

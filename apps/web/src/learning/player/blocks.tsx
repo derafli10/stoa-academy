@@ -1,10 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { Icon } from "@/components/icons";
 import { textButton } from "@/components/styles";
 import type { Block } from "@/learning/lesson";
 import { id } from "@/messages/id";
 import type { PlayerControls } from "./controls";
 import { Listening } from "./listening";
+import { ReadAndAnswer } from "./passage";
 import { QuizQuestion } from "./quiz-question";
 import { WritingTask } from "./writing-task";
 
@@ -17,7 +20,7 @@ export function BlockContent({ block, controls }: Props) {
     case "text":
       return (
         <>
-          <div lang="en" className="mt-4 space-y-4 text-xl leading-relaxed">
+          <div lang="en" className="reading mt-5 space-y-5">
             {block.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -31,7 +34,7 @@ export function BlockContent({ block, controls }: Props) {
           {block.words.map(({ term, meaning }) => (
             <div
               key={term}
-              className="grid grid-cols-2 items-baseline gap-4 border-b border-line py-4"
+              className="grid items-baseline gap-x-4 border-b border-line py-4 sm:grid-cols-2"
             >
               <dt lang="en" className="text-xl font-bold">
                 {term}
@@ -44,16 +47,22 @@ export function BlockContent({ block, controls }: Props) {
     case "tip":
       return (
         <>
-          <p className="mt-4 text-lg leading-relaxed">{block.text}</p>
+          <p className="mt-4 max-w-prose text-lg leading-relaxed">{block.text}</p>
           <dl className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg bg-miss-soft p-4">
-              <dt className="font-semibold text-miss">{player.wrongExample}</dt>
+              <dt className="flex items-center gap-1.5 font-semibold text-miss">
+                <Icon name="close" className="size-4.5" />
+                {player.wrongExample}
+              </dt>
               <dd lang="en" className="mt-1 text-lg">
                 {block.wrong}
               </dd>
             </div>
             <div className="rounded-lg bg-good-soft p-4">
-              <dt className="font-semibold text-good">{player.rightExample}</dt>
+              <dt className="flex items-center gap-1.5 font-semibold text-good">
+                <Icon name="check" className="size-4.5" />
+                {player.rightExample}
+              </dt>
               <dd lang="en" className="mt-1 text-lg">
                 {block.right}
               </dd>
@@ -66,7 +75,7 @@ export function BlockContent({ block, controls }: Props) {
     case "speaking":
       return (
         <>
-          <p lang="en" className="mt-4 text-xl leading-relaxed">
+          <p lang="en" className="reading mt-5">
             {block.prompt}
           </p>
           <Translation text={block.translation} />
@@ -84,36 +93,33 @@ export function BlockContent({ block, controls }: Props) {
       );
     case "quiz":
       return (
-        <>
-          {block.passage ? <Passage text={block.passage} /> : null}
+        <ReadAndAnswer passage={block.passage}>
           <QuizQuestion
             question={block.question}
             answer={controls.saved?.answers[block.question.itemKey]}
             onAnswer={controls.answer}
           />
-        </>
+        </ReadAndAnswer>
       );
   }
 }
 
-export function Passage({ text }: Readonly<{ text: string }>) {
+export function Translation({ text }: Readonly<{ text: string }>) {
   return (
-    <section
-      aria-label={player.passage}
-      className="mt-4 rounded-lg border border-line bg-white p-5"
-    >
-      <p lang="en" className="text-lg leading-relaxed">
-        {text}
-      </p>
-    </section>
+    <Disclosure label={player.translation}>
+      <p className="max-w-prose text-lg text-muted">{text}</p>
+    </Disclosure>
   );
 }
 
-export function Translation({ text }: Readonly<{ text: string }>) {
+export function Disclosure({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
-    <details className="mt-4">
-      <summary className={`${textButton} inline-block`}>{player.translation}</summary>
-      <p className="mt-1 text-lg text-muted">{text}</p>
+    <details className="group mt-4">
+      <summary className={`${textButton} gap-1`}>
+        {label}
+        <Icon name="chevron" className="size-5 group-open:rotate-180" />
+      </summary>
+      {children}
     </details>
   );
 }

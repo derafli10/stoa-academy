@@ -8,14 +8,20 @@ export type LegalDocument = keyof typeof files;
 
 /** Only for our own reviewed texts: the result is not made safe for text from learners. */
 export function renderLegalText(markdown: string): string {
+  let heading = "";
   return marked
     .parse(markdown, { async: false })
     .replaceAll(`href="${files.privacy}"`, 'href="/privasi"')
     .replaceAll(`href="${files.terms}"`, 'href="/ketentuan"')
-    .replaceAll(
-      "<table>",
-      '<div class="table-scroll" tabindex="0" role="region" aria-label="Tabel"><table>',
-    )
+    // Each table is a scrollable region, so it needs a name of its own: that of its heading.
+    .replace(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>|<table>/g, (html, title: string | undefined) => {
+      if (title !== undefined) {
+        heading = title.replace(/<[^>]*>/g, "");
+        return html;
+      }
+      const name = heading === "" ? "Tabel" : `Tabel: ${heading}`;
+      return `<div class="table-scroll" tabindex="0" role="region" aria-label="${name}"><table>`;
+    })
     .replaceAll("</table>", "</table></div>");
 }
 

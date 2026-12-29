@@ -1,20 +1,65 @@
 @import "tailwindcss";
 
+/* Stoa Academy, Calm Editorial Learning. Contrast on paper: ink 13.9, muted 6.2, brand 6.3. */
 @theme {
-  --color-paper: #fbfaf6;
-  --color-ink: #1d2a30;
-  --color-muted: #52626a;
-  --color-line: #d5dbd8;
-  --color-brand: #0c6157;
-  --color-sun: #f2b84b;
+  --color-paper: #f7f6f1;
+  --color-ink: #172a26;
+  --color-muted: #4e605b;
+  --color-line: #dadfd6;
+  --color-edge: #788882; /* borders of controls, 3:1 on white */
+  --color-brand: #0f665a;
+  --color-brand-deep: #0a4c43;
+  --color-sage: #eaf2ee;
+  --color-sage-deep: #d3e4dc;
+  --color-sun: #f1b84b; /* only for the next step */
+  --color-sun-deep: #e4a632;
   --color-good: #17603a;
   --color-good-soft: #e5f2e9;
   --color-miss: #8a3112;
   --color-miss-soft: #fbeae2;
-  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
+}
+@theme inline {
+  --font-sans: var(--font-inter), "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
+  --font-head: var(--font-manrope), "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+@layer base {
+  h1, h2, h3 { font-family: var(--font-head); letter-spacing: -0.015em; word-spacing: 0.08em; text-wrap: balance; }
+  ::selection { background: var(--color-sage-deep); color: var(--color-ink); }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  /* Keeps a focused control clear of the bars at the bottom of a phone. */
+  @media (width < 40rem) {
+    html { scroll-padding-bottom: 7rem; }
+  }
 }
 
 @layer components {
+  /* English that learners read as a text, as opposed to the interface around it. */
+  .reading { max-width: 62ch; font-size: 1.1875rem; line-height: 1.65; }
+  @media (width >= 40rem) {
+    .reading { font-size: 1.25rem; }
+  }
+
+  /* A thin line under a link that is still loading. It appears late, so fast pages do not flash. */
+  .link-hint {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    border-radius: 3px;
+    background: currentColor;
+    opacity: 0;
+    transform-origin: left;
+  }
+  .link-hint[data-pending] { animation: link-hint 1.2s 0.15s ease-out infinite; }
+  @keyframes link-hint {
+    from { opacity: 0.9; transform: scaleX(0); }
+    to { opacity: 0.4; transform: scaleX(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .link-hint[data-pending] { animation: none; opacity: 0.6; }
+  }
+
   /* The privacy policy and the terms, which are written in Markdown. */
   .legal-text h1 { font-size: 1.875rem; line-height: 1.2; font-weight: 700; }
   .legal-text h2 { margin-top: 2.5rem; font-size: 1.375rem; line-height: 1.3; font-weight: 700; }
@@ -47,3 +92,7 @@
     background: var(--color-brand);
   }
 }
+
+/* While a learner is inside a session, a test or a review, the site navigation steps back.
+   Outside the layers, so it wins over the utility classes on the header. */
+body:has([data-focus-mode]) [data-site-chrome] { display: none; }

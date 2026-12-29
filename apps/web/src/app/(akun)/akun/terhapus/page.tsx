@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { parseDeletionReceipt, receiptCookie } from "@/auth/deletion-receipt";
-import { primaryButton, textLink } from "@/components/styles";
+import { pageTitle, primaryButton, textLink } from "@/components/styles";
 import { id } from "@/messages/id";
 import { DataLists } from "../data-lists";
 import { ClearDrafts } from "./clear-drafts";
@@ -24,7 +24,7 @@ export default async function DeletedPage() {
   return (
     <>
       <ClearDrafts learnerId={receipt.userId} />
-      <h1 className="text-3xl font-bold">{text.heading}</h1>
+      <h1 className={pageTitle}>{text.heading}</h1>
       <dl className="mt-6 space-y-3">
         <div>
           <dt className="font-semibold">{text.time}</dt>

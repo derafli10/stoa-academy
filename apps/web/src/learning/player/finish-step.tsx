@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, type Ref } from "react";
-import { field, primaryButton, textButton } from "@/components/styles";
+import { field, primaryButton, stepTitle, textButton } from "@/components/styles";
 import { questionKeys, type Session } from "@/learning/lesson";
 import { missingAnswers, type SavedSession } from "@/learning/progress";
 import { errorText } from "@/learning/refusals";
@@ -25,7 +25,7 @@ export function FinishStep({ session, answers, headingRef, onOpenStep, onFinish 
 
   return (
     <>
-      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
+      <h1 ref={headingRef} tabIndex={-1} className={stepTitle}>
         {player.finishHeading}
       </h1>
       {missing.length > 0 ? (
