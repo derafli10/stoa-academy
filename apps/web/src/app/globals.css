@@ -32,6 +32,8 @@
   @media (width < 40rem) {
     html { scroll-padding-bottom: 7rem; }
   }
+  /* The player stays at the top, so it must not cover an answer reached with the keyboard. */
+  html:has([data-recording]) { scroll-padding-top: 9rem; }
 }
 
 @layer components {

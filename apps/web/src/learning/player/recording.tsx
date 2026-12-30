@@ -20,6 +20,7 @@ export function Recording({ assetPath }: Readonly<{ assetPath: string }>) {
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState<number | null>(null);
   const audio = useRef<HTMLAudioElement>(null);
+  const playButton = useRef<HTMLButtonElement>(null);
 
   // Asked before the learner presses play: Safari can block sound that starts after waiting.
   useEffect(() => {
@@ -41,6 +42,13 @@ export function Recording({ assetPath }: Readonly<{ assetPath: string }>) {
     const element = audio.current;
     return () => element?.pause();
   }, [link]);
+
+  // The button for trying again is gone by now, so keyboard users continue from here.
+  useEffect(() => {
+    if (round > 0 && state === "ready" && document.activeElement === document.body) {
+      playButton.current?.focus({ preventScroll: true });
+    }
+  }, [round, state]);
 
   const play = () => {
     audio.current?.play().catch((cause: unknown) => {
@@ -72,6 +80,7 @@ export function Recording({ assetPath }: Readonly<{ assetPath: string }>) {
     <div
       role="group"
       aria-label={text.label}
+      data-recording
       className="sticky top-0 z-10 mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-paper py-3"
     >
       {link ? (
@@ -92,6 +101,7 @@ export function Recording({ assetPath }: Readonly<{ assetPath: string }>) {
         />
       ) : null}
       <button
+        ref={playButton}
         type="button"
         disabled={state === "loading"}
         className={secondaryButton}
