@@ -20,7 +20,7 @@
 | Schema | Exposed by the Data API | Contents |
 |---|---|---|
 | `public` | Yes | Learner-readable tables and callable functions |
-| `private` | No | Answer keys, roles, internal ratings, calibration, audit, idempotency and privileged function bodies |
+| `private` | No | Answer keys, roles, feedback records, audit, idempotency and privileged function bodies |
 
 Functions in `public` are thin `security invoker` wrappers. When elevated rights are required, they call a `security definer` function in `private` that sets `search_path = ''`, checks `auth.uid()` and has `EXECUTE` granted only to the role that needs it. `authenticated` gets `USAGE` on `private` for these calls, but no table privileges there.
 
@@ -114,13 +114,7 @@ The result per outcome is calculated by the view `outcome_evidence` (`security_i
 
 ### Writing feedback
 
-| Table | Main columns | Rules |
-|---|---|---|
-| `writing_submissions` | `id`, `user_id`, `session_progress_id`, `item_version_id`, `word_count`, `status`, `submitted_at`, `body_deleted_at` | `status` is `submitted`, `evaluating`, `feedback_ready`, `feedback_unavailable` or `rejected` |
-| `writing_submission_bodies` | `submission_id` (key), `user_id`, `body`, `expires_at` | Limited to 4,000 characters; kept apart so that backups can exclude it |
-| `writing_feedback` | `submission_id` (key), `user_id`, `strength`, `improvements`, `next_step`, `created_at` | What the learner sees; no rating; quotations are short |
-
-Without `ai_feedback` consent, the text stays on the device and no submission is created.
+The text and its feedback are never stored in the database (ADR-0011). They stay in the learner's browser. Only a technical record exists, in `private.writing_feedback_requests`.
 
 ## 4. Internal tables
 
@@ -131,10 +125,7 @@ These tables are in `private`. No learner role has table privileges on them.
 | `user_roles` | `user_id`, `role`, `granted_by`, `granted_at` | `calibration_rater` and `admin`; everyone else is a learner |
 | `pilot_participants` | `user_id`, `pilot_code` | Anonymous code for exports |
 | `processed_requests` | `user_id`, `request_id`, `operation`, `input_hash`, `result`, `created_at` | Idempotency; key `(user_id, request_id)`; never stores writing |
-| `ai_evaluations` | `id`, `submission_id`, `user_id`, `status`, `provider`, `model`, `prompt_version`, `rubric_id`, `ratings`, `confidence`, `limitations`, `failure_code`, `created_at` | Internal rating and provenance; also used for quotas; no text |
-| `calibration_samples` | `id`, `submission_id`, `consent_id`, `body`, `closed_at` | Copy used for human rating, with separate consent |
-| `calibration_assignments` | `sample_id`, `rater_id`, `assigned_at` | Limits each rater to assigned samples |
-| `calibration_ratings` | `sample_id`, `rater_id`, `rubric_id`, `criterion_code`, `rating`, `note`, `rated_at` | Unique per sample, rater and criterion; rating 1–4 |
+| `writing_feedback_requests` | `id`, `user_id`, `item_version_id`, `rubric_id`, `status`, `provider`, `model`, `prompt_version`, `failure_code`, `started_at` | Provenance and quotas for writing feedback; no text and no rating; deleted after 30 days |
 | `app_settings` | `key`, `value` (integer), `description`, `updated_at` | Quotas, retention days, form interval, feature switches |
 | `audit_log` | `id`, `actor_id`, `subject_user_id`, `action`, `target`, `details`, `created_at` | Append-only; no learner text; deleting an account clears its IDs and keeps the entry |
 | `erasure_log` | `user_id`, `requested_at`, `completed_at` | No foreign key; lets a restored backup be cleaned again |
@@ -160,9 +151,6 @@ erDiagram
   assessment_attempts ||--o{ assessment_responses : records
   profiles ||--o{ mistake_log : owns
   mistake_log ||--o{ mistake_reviews : schedules
-  user_session_progress ||--o{ writing_submissions : produces
-  writing_submissions ||--o| writing_submission_bodies : "temporary text"
-  writing_submissions ||--o| writing_feedback : receives
 ```
 
 ## 6. Functions
@@ -176,7 +164,7 @@ Granted to `authenticated` only.
 | `accept_policy(policy_version)` | Records a newer version of the terms after onboarding. The app asks for it at `/persetujuan` before learning can go on |
 | `get_dashboard()` | Returns the published units and sessions with the learner's status, and the number of mistakes waiting for review |
 | `get_session(unit_code, session_no)` | Returns one lesson with its questions but no keys, plus the learner's latest run; answered questions include their explanation. An open run keeps its own version |
-| `set_consent(purpose, granted, policy_version)` | Records or withdraws consent; withdrawing `calibration` deletes open samples |
+| `set_consent(purpose, granted, policy_version)` | Records or withdraws consent; the app uses only `ai_feedback` |
 | `start_session(session_id)` | Resumes the open run or starts one on the published version |
 | `save_position(session_progress_id, block_key)` | Saves the last position |
 | `submit_activity(request_id, session_progress_id, item_version_id, response)` | Scores, stores the response, updates MIE and returns the rationale and whether the mistake was saved for review |
@@ -188,10 +176,11 @@ Granted to `authenticated` only.
 | `get_attempt_result(attempt_id)` | Returns the same result of a completed attempt again |
 | `start_review(mistake_id)` | Picks an equivalent item and returns it without its key |
 | `submit_review(request_id, review_id, response)` | Scores the review and moves the original record |
-| `submit_writing(request_id, session_progress_id, item_version_id, body)` | Requires consent; stores the text with an expiry date |
-| `delete_writing(submission_id)` | Deletes the text, feedback and any calibration copy at once |
+| `get_writing_feedback_status(consent_version)` | Says whether the feature is on, whether the learner agreed to this version, and how many requests are left |
+| `start_writing_feedback(session_progress_id, item_version_id, consent_version, provider, model, prompt_version)` | Checks the switch, consent, the open run and both quotas under a lock, counts the request, and returns the task and criteria. It never receives the text |
+| `finish_writing_feedback(feedback_id, failure_code)` | Records once how the request ended |
 | `delete_my_account()` | Deletes the caller's own account at once, also before onboarding. It takes no user ID |
-| `export_my_data()` | Returns the learner's records; writing is included only on explicit request |
+| `export_my_data()` | Returns the learner's records; writing is not on the server |
 
 **Session payload.** `get_session` returns the published payload as it is. `sessionPayloadSchema` in `apps/web/src/learning/lesson-data.ts` defines its form: title, focus, minutes, objective and blocks. Quiz and writing blocks name an item key, so question texts live only in item versions. `content/sample/bundle.json` is a complete invented example.
 
@@ -200,14 +189,12 @@ Granted to `service_role` only.
 
 | Function | Behaviour |
 |---|---|
-| `begin_evaluation(submission_id)` | Checks consent and quotas under a lock, then returns the text without identity data |
-| `save_evaluation(...)` | Saves learner feedback and the internal rating in one transaction |
 | `publish_content(bundle, actor_id)` | Publishes a bundle in one transaction and retires the previous versions; repeating the same bundle changes nothing |
-| `purge_expired()` | Deletes old idempotency rows, audit entries older than one year and unfinished accounts, and returns the counts. Expired text is added with the writing tables |
+| `purge_expired()` | Deletes old idempotency rows, audit entries older than one year and unfinished accounts, and records of feedback requests after 30 days, and returns the counts |
 | `erase_user(user_id)` | Logs the erasure and deletes the account; its rows and sign-in sessions go with it in the same transaction. Returns whether the account existed |
-| `set_role(...)`, `assign_sample(...)` | Changes access and writes to the audit log |
+| `set_role(...)` | Changes access and writes to the audit log |
 
-Raters use two further functions, `get_assigned_samples()` and `submit_rating(...)`. Both check the `calibration_rater` role and the assignment.
+Tables and functions for human raters are deferred (ADR-0011).
 
 ### Main rules
 
@@ -242,7 +229,7 @@ Every learner function first locks the caller's profile row, so one learner's wr
 
 **Review page:** the app reads the learner's open rows from `mistake_log` directly, because the access rules already limit them to the owner. It offers only due mistakes. `submit_review` decides again whether a review counts.
 
-**AI quotas:** three evaluations per learner in any 24 hours, plus a limit for the whole project that stays below the provider's daily limit. Both are settings. If a quota is reached, the learner gets the checklist.
+**AI quotas:** three requests per learner in any 24 hours, plus a limit for the whole project that stays below the provider's daily limit. Failed requests count. Both are settings, and `ai_feedback_enabled` is 0 until the owner turns the feature on. If a quota is reached, the learner gets the checklist.
 
 ## 7. Access rules
 
@@ -264,8 +251,6 @@ RLS is enabled on every table in both schemas. `anon` has no access to any table
 | `consents`, `policy_acceptances`, `user_unit_progress`, `user_session_progress`, `activity_responses` | Select | Own rows |
 | `assessment_attempts`, `assessment_responses` | Select | Own rows |
 | `mistake_log`, `mistake_reviews` | Select | Own rows |
-| `writing_submissions`, `writing_feedback` | Select | Own rows |
-| `writing_submission_bodies` | Select | Own rows with `expires_at > now()` |
 
 Assessment and review questions cannot be read directly, because a learner could otherwise see Form B before taking it.
 
@@ -310,8 +295,7 @@ create policy "update own profile" on public.profiles
 | `mistake_reviews` | Unique `(mistake_id)` where `answered_at is null` | One open review |
 | `consents` | Unique `(user_id, purpose)` where `withdrawn_at is null` | One active consent |
 | `session_versions` | Unique `(session_id)` where `status = 'published'` | One live version |
-| `writing_submission_bodies` | `(expires_at)` | Purge job |
-| `private.ai_evaluations` | `(user_id, created_at)` and `(created_at)` | Quotas |
+| `private.writing_feedback_requests` | `(user_id, started_at)` and `(started_at)` | Quotas and clean-up |
 
 Other indexes are added only after checking real query plans.
 
@@ -319,9 +303,9 @@ Other indexes are added only after checking real query plans.
 
 | Data | Kept for |
 |---|---|
-| Writing text | 30 days (working assumption in ADR-0003) |
-| Feedback, internal ratings, progress, attempts and MIE | While the account is active |
-| Calibration copies | Until calibration ends or consent is withdrawn |
+| Writing text and feedback | Not stored; only in the learner's browser |
+| Technical records of feedback requests | 30 days |
+| Progress, attempts and MIE | While the account is active |
 | Idempotency rows | 7 days (proposed) |
 | Audit log | 1 year |
 | Accounts that never finished onboarding | 7 days after the last sign-in; accounts with a role are kept |
@@ -330,8 +314,7 @@ Other indexes are added only after checking real query plans.
 | Learner audio | Not stored in the MVP |
 
 - `purge_expired()` runs daily at 18:23 UTC with Supabase Cron. The migration schedules it when `pg_cron` is available. The Supabase documentation names no plan limit (checked 2026-12-27), but a real run on the Free plan must still be confirmed.
-- A paused Free project may miss its purge. Expired text is therefore also blocked by the access rule and purged when the project resumes.
-- Manual backups exclude `writing_submission_bodies` and `calibration_samples`. Otherwise a backup would keep text beyond its deletion date.
+- A paused Free project may miss its purge. The rows are then deleted when the project resumes.
 - After a restore, `erase_user` runs again for every entry in the latest `erasure_log`, which is exported separately.
 - A deleted account can keep a valid access token until it expires. Its sessions are deleted with it, so the token cannot be renewed. Until then (at most one hour) the token finds no rows and cannot create a profile.
 - Writing drafts live only on the learner's devices. Deleting the account removes them from the device used, not from others.
@@ -358,7 +341,6 @@ Database tests run the real migrations in PGlite through Vitest, in transactions
 | RLS-12 | Removing a role takes effect on the next call with the same token |
 | RLS-13 | Editing `user_metadata` grants nothing |
 | RLS-14 | Every `security definer` function is in `private` and has a fixed `search_path` |
-| RLS-15 | Expired writing cannot be read before it is purged |
 | RLS-16 | A recording opens only for a learner with an open or completed attempt that uses it |
 | RLS-17 | Learners cannot add, change or delete recordings, and there is no public address |
 
@@ -425,8 +407,7 @@ Database tests run the real migrations in PGlite through Vitest, in transactions
 | PRV-05 | The provider request contains no name, email or ID, and enforces zero data retention |
 | PRV-06 | Internal ratings are absent from every learner response |
 | PRV-07 | An evaluation changes no outcome, attempt or MIE record |
-| PRV-08 | Deleting a submission removes its text, feedback and calibration copy |
-| PRV-09 | The purge removes only expired text, expired idempotency rows, audit entries older than one year and unfinished accounts |
+| PRV-09 | The purge removes only records of feedback requests after 30 days, expired idempotency rows, audit entries older than one year and unfinished accounts |
 | PRV-10 | Deleting an account leaves no learner row except the erasure entry |
 | PRV-11 | A restored backup contains no writing and no erased account after clean-up |
 | PRV-12 | Logs, audit rows and idempotency results contain no learner text |
@@ -442,9 +423,9 @@ Database tests run the real migrations in PGlite through Vitest, in transactions
 | FR-006, FR-007 | Forms, attempts, responses and `outcome_evidence` |
 | FR-008 | `user_unit_progress` plus kept history |
 | FR-009 to FR-011 | `mistake_log`, `mistake_reviews`, functions |
-| FR-012 | Writing feedback under ADR-0003; Speaking is not modelled yet |
+| FR-012 | Writing feedback under ADR-0011; Speaking is not modelled yet |
 | FR-014, FR-015 | Publishing, roles and audit log |
-| FR-018 | `export_my_data`, `delete_writing`, `delete_my_account`, `erase_user` |
+| FR-018 | `export_my_data`, `delete_my_account`, `erase_user` |
 | FR-016, FR-017 | Deferred, see below |
 
 FR-013 needs no database storage.
@@ -457,7 +438,7 @@ These PRD objects are left out of the first migrations (ADR-0007).
 |---|---|
 | `subscriptions` | No payments in the pilot; FR-016 allows the MVP to run without it |
 | `phase_gate_decisions` | The phase gate is not run in the MVP |
-| `criterion_reviews` | Replaced by internal evaluations and calibration ratings under ADR-0003 |
+| `criterion_reviews` | Not built; feedback has no rating (ADR-0011) |
 | XP and streak tables | Rules are undefined |
 | Speaking and audio tables | Wait for the Speaking design |
 

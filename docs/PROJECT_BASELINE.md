@@ -25,7 +25,7 @@ Content ID: `STOA-P{PHASE}-U{UNIT:03d}-S{SESSION:02d}-{TYPE}-{SEQ:03d}`. Other i
 - Browser Web Speech API and MediaRecorder for supported exercises, with fallback UX.
 - Progress and objective responses are saved per activity (ADR-0004). XP, streaks, subscriptions and phase gates are deferred (ADR-0007).
 - Content is reviewed in Git and published to the database; answer keys stay on the server (ADR-0005).
-- Automated Writing feedback ships first, behind a modular interface. Writing is stored temporarily with consent. No learner audio is uploaded until the Speaking design is approved (ADR-0003).
+- Automated Writing feedback ships first, behind a modular interface. Writing is sent only with consent and is never stored on the server. GLM 5.3 is limited to development and demos; the provider for learners is not chosen, so the feature is off on the live site (ADR-0011). No learner audio is uploaded until the Speaking design is approved (ADR-0003).
 - Revalidate hosting provider terms and free-tier limits before deployment; do not assume historical limits remain current.
 
 ## MIE invariants

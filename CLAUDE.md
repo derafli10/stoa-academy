@@ -30,7 +30,8 @@ If a referenced source is missing, ask for it. Do not invent requirements from a
 - Enforce authorization server-side and in RLS. Never trust client-supplied `user_id`.
 - Browser speech APIs are progressive enhancements; detect support and provide fallbacks.
 - Do not upload or persist learner audio until the Speaking design and its privacy rules are approved.
-- Learner writing may be sent to the AI provider and stored temporarily only with consent, under the retention rules in ADR-0003.
+- Learner writing may be sent to an AI provider only with consent. It is never stored on the server or logged (ADR-0011).
+- GLM 5.3 is only for development and demos with invented text. No provider is approved for learners yet; do not weaken `apps/web/src/feedback/access.ts`.
 - Keep the AI evaluator behind an isolated service interface. Every request must enforce zero data retention and fail safely to the self-checklist.
 - Paid AI models stay off unless the project owner approves them.
 
@@ -43,7 +44,7 @@ If a referenced source is missing, ask for it. Do not invent requirements from a
 - Subtypes belong in `concept_key` / `error_code`; do not add top-level domains without an approved decision.
 - Auto-key only valid objective items with deterministic, versioned answer keys and tested error mappings.
 - Automated Writing/Speaking output is feedback only. It must not show a rating, set learning-outcome status, report an IELTS band or write to `mistake_log`. These outcomes stay NR until the evaluator is validated against human ratings.
-- Store provenance for every evaluation: rubric, model and prompt versions, confidence, and limitations.
+- Store provenance for every evaluation: rubric, provider, model and prompt versions. Do not record a confidence stated by the model (ADR-0011).
 - Never infer learner errors solely from uncertain ASR/transcription.
 - Validate authenticated identity, ownership, item/form version, and idempotency server-side before writing `mistake_log`.
 - Preserve evidence fields: item key, learning outcome, domain, concept key, error code, source skill, answer-key version, feedback key.
