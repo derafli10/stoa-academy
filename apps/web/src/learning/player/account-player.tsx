@@ -7,23 +7,27 @@ import {
   startSession,
   submitAnswer,
 } from "@/learning/account-actions";
+import { agreeToFeedback, requestFeedback } from "@/feedback/actions";
+import { readSavedFeedback, withDraft, withFeedback } from "@/feedback/saved-feedback";
+import type { FeedbackOffer } from "@/feedback/server";
 import { answerTexts, finishPosition, type Lesson } from "@/learning/lesson-data";
 import { draftKey } from "@/learning/drafts";
 import { useDrafts } from "@/learning/local-store";
-import { saveDraft, type SavedSession } from "@/learning/progress";
+import type { SavedSession } from "@/learning/progress";
 import { valueOf } from "@/learning/refusals";
 import type { PlayerControls } from "./controls";
 import { SessionPlayer } from "./session-player";
 import { useRequestId } from "./use-request-id";
 
-type Props = Readonly<{ lesson: Lesson; unitCode: string; learnerId: string }>;
+type Props = Readonly<{ lesson: Lesson; unitCode: string; learnerId: string; offer: FeedbackOffer | null }>;
 
 /** Plays a session for a signed-in learner. The database scores and saves everything. */
-export function AccountPlayer({ lesson: opened, unitCode, learnerId }: Props) {
+export function AccountPlayer({ lesson: opened, unitCode, learnerId, offer: opening }: Props) {
   const [lesson, setLesson] = useState(opened);
+  const [offer, setOffer] = useState(opening);
   const [drafts, updateDrafts] = useDrafts();
   const request = useRequestId();
-  const { session, sessionId, hasNext, itemVersions, run } = lesson;
+  const { session, sessionId, hasNext, itemVersions, writingVersions, run } = lesson;
 
   const change = (next: (saved: SavedSession) => Partial<SavedSession>) =>
     setLesson((current) =>
@@ -95,7 +99,34 @@ export function AccountPlayer({ lesson: opened, unitCode, learnerId }: Props) {
     },
     draft: (blockKey) => drafts?.[ownKey(blockKey)] ?? "",
     saveDraft: (blockKey, text) =>
-      updateDrafts((current) => saveDraft(current, ownKey(blockKey), text)),
+      updateDrafts((current) => withDraft(current, ownKey(blockKey), text)),
+    savedFeedback: (blockKey) => readSavedFeedback(drafts ?? {}, ownKey(blockKey)),
+    feedback(blockKey) {
+      const itemVersionId = writingVersions[blockKey];
+      if (!offer || itemVersionId === undefined) return null;
+      const update = (next: Partial<FeedbackOffer>) =>
+        setOffer((current) => current && { ...current, ...next });
+      return {
+        ...offer,
+        isSample: false,
+        async agree() {
+          await agreeToFeedback();
+          update({ consented: true });
+        },
+        async request(text) {
+          const reply = await requestFeedback({ runId: openRunId(), itemVersionId, text });
+          if (reply.remaining !== undefined) update({ remaining: reply.remaining });
+          if (reply.ok) {
+            updateDrafts((all) => withFeedback(all, ownKey(blockKey), text, reply.feedback));
+          } else if (reply.reason === "feedbackConsent") {
+            update({ consented: false });
+          } else if (reply.reason === "feedbackLimit") {
+            update({ remaining: 0 });
+          }
+          return reply;
+        },
+      };
+    },
   };
   return <SessionPlayer session={session} hasNext={hasNext} controls={controls} />;
 }

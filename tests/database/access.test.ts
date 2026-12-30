@@ -39,6 +39,9 @@ const callable = {
       "submit_activity",
       "submit_attempt",
       "submit_review",
+      "start_writing_feedback",
+      "finish_writing_feedback",
+      "get_writing_feedback_status",
     ].map((name) => `${schema}.${name}`),
   ),
   ].sort(),
@@ -69,6 +72,7 @@ describe("every object in public and private", () => {
       "published_versions",
       "stimulus_transcripts",
       "user_roles",
+      "writing_feedback_requests",
     ]);
   });
 

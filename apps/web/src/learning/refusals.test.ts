@@ -12,6 +12,11 @@ describe("refusalOf", () => {
     [{ code: "P0001", message: "attempt is not open" }, "submitted"],
     [{ code: "P0001", message: "form was already completed" }, "submitted"],
     [{ code: "P0001", message: "form is not available yet" }, "formClosed"],
+    [{ code: "P0001", message: "feedback is off" }, "feedbackOff"],
+    [{ code: "P0001", message: "consent is required" }, "feedbackConsent"],
+    [{ code: "P0001", message: "feedback is already running" }, "feedbackRunning"],
+    [{ code: "P0001", message: "daily feedback limit is reached" }, "feedbackLimit"],
+    [{ code: "P0001", message: "feedback is busy today" }, "feedbackBusy"],
     [{ code: "P0001", message: "answer is too long" }, null],
     // Only the database's own refusals count, not a network error with the same words.
     [{ code: "", message: "unit is locked" }, null],

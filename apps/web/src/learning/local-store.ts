@@ -66,7 +66,7 @@ export const useProgress = createLocalStore<Progress>(
 
 const draftsSchema = z.record(z.string(), z.string());
 
-/** Writing of signed-in learners. It is not sent to the server. */
+/** Writing of signed-in learners and its feedback. Our server never stores either. */
 export const useDrafts = createLocalStore<Drafts>(
   "stoa-drafts:v1",
   {},

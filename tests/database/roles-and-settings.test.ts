@@ -190,7 +190,9 @@ describe("audit log", () => {
 describe("settings", () => {
   it.each([
     ["ai_evaluations_per_user_24h", 3],
+    ["ai_feedback_enabled", 0],
     ["audit_retention_days", 365],
+    ["feedback_record_days", 30],
     ["form_b_interval_days", 3],
     ["idempotency_retention_days", 7],
     ["writing_retention_days", 30],

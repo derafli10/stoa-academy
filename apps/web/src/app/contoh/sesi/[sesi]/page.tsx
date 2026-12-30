@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { feedbackAccess } from "@/feedback/access";
 import { SamplePlayer } from "@/learning/player/sample-player";
 import { sampleUnit } from "@/learning/sample-lessons";
 import { id } from "@/messages/id";
@@ -31,6 +32,7 @@ export default async function SessionPage({ params }: Props) {
       session={session}
       hasNext={hasNext}
       unitHref={sampleHref}
+      hasFeedback={feedbackAccess(process.env).sample}
     />
   );
 }

@@ -40,6 +40,11 @@ describe("a lesson from the database", () => {
     });
   });
 
+  it("maps each writing task to the version that feedback is about", () => {
+    expect(readLesson(stored(5), 5).writingVersions).toEqual({ write: 100 });
+    expect(readLesson(stored(2), 2).writingVersions).toEqual({});
+  });
+
   const run = {
     id: "9b2f6a52-6f5e-4f0e-9d52-0d6a3f5f1c11",
     status: "in_progress",

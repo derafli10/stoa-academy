@@ -151,6 +151,52 @@ describe("simultaneous requests", () => {
   });
 });
 
+describe("simultaneous feedback requests", () => {
+  const set = (key: string, value: number) =>
+    owner.query("update private.app_settings set value = $2 where key = $1", [key, value]);
+  afterAll(async () => {
+    await set("ai_feedback_enabled", 0);
+    await set("ai_evaluations_project_24h", 40);
+  });
+
+  it("stay within the limit of the whole project", async () => {
+    const learners = await Promise.all([signUpLearner(), signUpLearner(), signUpLearner()]);
+    const p_session_id = await session(1);
+    const p_item_version_id = await item("STOA-P1-U001-S01-WRT-001");
+    const { rows } = await owner.query<{ used: number }>(
+      "select count(*)::int as used from private.writing_feedback_requests",
+    );
+    await set("ai_feedback_enabled", 1);
+    await set("ai_evaluations_project_24h", (rows[0]?.used ?? 0) + 1);
+    const requests = await Promise.all(
+      learners.map(async ({ learner }) => {
+        await learner.call("set_consent", {
+          p_purpose: "ai_feedback",
+          p_granted: true,
+          p_policy_version: "fake",
+        });
+        return {
+          learner,
+          p_session_progress_id: await learner.call<string>("start_session", { p_session_id }),
+        };
+      }),
+    );
+    const answers = await Promise.all(
+      requests.map(({ learner, p_session_progress_id }) =>
+        learner.rpc("start_writing_feedback", {
+          p_session_progress_id,
+          p_item_version_id,
+          p_consent_version: "fake",
+          p_provider: "fake",
+          p_model: "fake",
+          p_prompt_version: "fake",
+        }),
+      ),
+    );
+    expect(answers.filter(({ status }) => status === 200)).toHaveLength(1);
+  });
+});
+
 describe("scheduled clean-up", () => {
   it("runs once a day", async () => {
     const { rows } = await owner.query(

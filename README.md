@@ -34,4 +34,13 @@ Database tests run in PGlite, without Docker. GitHub Actions repeats them on a t
 2. Read the decisions in `docs/decisions/`.
 3. Follow milestones M0–M5 in Technical PRD v1.0 (`docs/prd/`).
 
+## Writing feedback in development
+
+Automatic feedback uses GLM 5.3 and is only for development and demos with invented text (ADR-0011). It is off without these settings in `apps/web/.env.local`:
+
+- `WRITING_FEEDBACK`: `development` or `demo`
+- `OPENROUTER_API_KEY`: a key from an OpenRouter account set to "ZDR only"
+
+`demo` opens it in the sample unit at `/contoh`. `development` also opens it for signed-in learners, but only with a database on this computer where `ai_feedback_enabled` is 1. It never opens on Vercel production.
+
 Never commit `.env`, secrets, answer keys, learner data, raw audio, or copyrighted source PDFs.
