@@ -20,6 +20,11 @@ export type Assessment = z.infer<typeof assessmentsSchema>[number];
 /** Checks the result of the database function get_assessments. */
 export const readAssessments = (stored: unknown): Assessment[] => assessmentsSchema.parse(stored);
 
+/** The test a learner can open now: a started one first, then a new one. */
+export const openTest = (assessments: readonly Assessment[]): Assessment | undefined =>
+  assessments.find(({ status }) => status === "in_progress") ??
+  assessments.find(({ status }) => status === "not_started");
+
 const domainSchema = z.enum(["LIS", "REA", "GRA", "VOC"]);
 export type AssessmentDomain = z.infer<typeof domainSchema>;
 

@@ -15,7 +15,7 @@ If a referenced source is missing, ask for it. Do not invent requirements from a
 - IELTS Academic is the initial scope. General Training is a separate future extension.
 - Four phases: P1 Foundation A2–A2+; P2 Transition B1; P3 IELTS Core B2; P4 Advanced enrichment (C1 is an aspiration, not a gate).
 - Domains: Listening, Reading, Writing, Speaking, Grammar, Vocabulary.
-- MVP scope: the P1-U001 vertical slice only. XP, streaks, subscriptions, phase gates and Speaking storage are deferred (ADR-0007).
+- MVP scope: P1-U001 and P1-U002 only (ADR-0012). XP, streaks, subscriptions, phase gates and Speaking storage are deferred (ADR-0007).
 - Learner flow: Dashboard → Phase → Unit overview → Session Player → Session result → Unit Assessment → Result → Review queue.
 - Current curriculum baseline: 48 canonical learning outcomes.
 - Content ID: `STOA-P{PHASE}-U{UNIT:03d}-S{SESSION:02d}-{TYPE}-{SEQ:03d}`. Assessment and review item formats are in ADR-0005.

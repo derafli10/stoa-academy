@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { firstOpenSection, readAssessments, readAttempt, readAttemptResult } from "./assessment";
+import {
+  type Assessment,
+  firstOpenSection,
+  openTest,
+  readAssessments,
+  readAttempt,
+  readAttemptResult,
+} from "./assessment";
 
 const attemptId = "00000000-0000-4000-8000-000000000001";
 const text = { kind: "text", body: { text: "Zorps." }, isScorable: true };
@@ -31,6 +38,22 @@ describe("readAssessments", () => {
     };
     expect(readAssessments([entry])).toEqual([entry]);
     expect(() => readAssessments([{ ...entry, status: "passed" }])).toThrow();
+  });
+});
+
+describe("openTest", () => {
+  const forms = (...statuses: Assessment["status"][]) =>
+    statuses.map((status, index) => ({ form: "AB".charAt(index), status }) as Assessment);
+
+  it("is the test that can be opened now, a started one first", () => {
+    expect(openTest(forms("completed", "not_started"))?.form).toBe("B");
+    expect(openTest(forms("not_started", "in_progress"))?.form).toBe("B");
+  });
+
+  it("is nothing when the tests are sent, locked or missing", () => {
+    expect(openTest(forms("completed", "completed"))).toBeUndefined();
+    expect(openTest(forms("completed", "locked"))).toBeUndefined();
+    expect(openTest([])).toBeUndefined();
   });
 });
 

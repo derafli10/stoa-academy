@@ -36,12 +36,15 @@ export function nextSession(sessions: readonly SessionSummary[]): SessionSummary
   );
 }
 
-/** Where to continue: an open session first, then the first unit with work left. */
+/**
+ * Where to continue: an open session first, then the first unit that is not completed.
+ * A unit is completed only after its first test is sent, so finished sessions are not enough.
+ */
 export function currentUnit(units: readonly UnitSummary[]): UnitSummary | undefined {
   const open = units.filter(({ isOpen }) => isOpen);
   return (
     open.find(({ sessions }) => nextSession(sessions)?.status === "in_progress") ??
-    open.find(({ sessions }) => nextSession(sessions)) ??
+    open.find(({ status }) => status !== "completed") ??
     open.at(-1)
   );
 }

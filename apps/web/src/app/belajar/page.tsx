@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireAccount } from "@/auth/server";
 import { pageTitle, sectionTitle, textButton } from "@/components/styles";
-import { AssessmentList } from "@/learning/assessment-list";
+import { openTest } from "@/learning/assessment";
+import { AssessmentList, assessmentHref } from "@/learning/assessment-list";
 import { currentUnit } from "@/learning/dashboard";
 import { DashboardLoading, DashboardView } from "@/learning/dashboard-view";
 import { EmptyPanel } from "@/learning/next-panel";
@@ -12,7 +13,7 @@ import { Roadmap } from "@/learning/roadmap";
 import { getAssessments, getDashboard, getReviewQueue, orUnknown } from "@/learning/server";
 import { id } from "@/messages/id";
 
-const { learn, meta } = id;
+const { assessment, learn, meta } = id;
 export const metadata: Metadata = { title: `${learn.dashboard} | ${meta.title}` };
 
 export default async function DashboardPage() {
@@ -37,9 +38,18 @@ async function Dashboard({ timeZone }: Readonly<{ timeZone: string }>) {
 
   const others = units.filter((unit) => unit !== current);
   const unitHref = `/belajar/${current.unitCode}`;
-  const [queue, assessments] = await Promise.all([
+  const [queue, assessments, earlierTests] = await Promise.all([
     queueRequest,
     orUnknown(getAssessments(current.unitCode)),
+    // The second test opens days later, when the dashboard already shows the next unit.
+    Promise.all(
+      others
+        .filter(({ status }) => status === "completed")
+        .map(async ({ unitCode, title }) => {
+          const test = openTest((await orUnknown(getAssessments(unitCode))) ?? []);
+          return test ? [{ unitCode, title, form: test.form }] : [];
+        }),
+    ),
   ]);
   const dueReviews = queue ? queue.due.length : hasDueReview(reviews.nextAt) ? null : 0;
 
@@ -55,7 +65,21 @@ async function Dashboard({ timeZone }: Readonly<{ timeZone: string }>) {
         assessments={assessments}
         dueReviews={dueReviews}
         assessmentList={
-          <AssessmentList assessments={assessments} unitHref={unitHref} timeZone={timeZone} />
+          <>
+            <AssessmentList assessments={assessments} unitHref={unitHref} timeZone={timeZone} />
+            {earlierTests.flat().map(({ unitCode, title, form }) => (
+              <p key={unitCode} className="mt-4">
+                {assessment.earlier(form)}{" "}
+                <Link
+                  href={assessmentHref(`/belajar/${unitCode}`, form)}
+                  lang="en"
+                  className={textButton}
+                >
+                  {title}
+                </Link>
+              </p>
+            ))}
+          </>
         }
       />
       {others.length > 0 ? (

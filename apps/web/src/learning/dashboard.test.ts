@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { currentUnit, formatDay, nextSession, readDashboard, type SessionSummary } from "./dashboard";
+import {
+  currentUnit,
+  formatDay,
+  nextSession,
+  readDashboard,
+  type SessionSummary,
+  type UnitSummary,
+} from "./dashboard";
 
 const session = (number: number, status: SessionSummary["status"] = "not_started") => ({
   number,
@@ -8,14 +15,11 @@ const session = (number: number, status: SessionSummary["status"] = "not_started
   minutes: 20,
   status,
 });
-const unit = (unitCode: string, sessions: SessionSummary[], isOpen = true) => ({
-  unitCode,
-  title: "Fake unit",
-  summary: "Zorp",
-  isOpen,
-  status: "not_started" as const,
-  sessions,
-});
+const unit = (
+  unitCode: string,
+  sessions: SessionSummary[],
+  { isOpen = true, status = "not_started" }: Partial<Pick<UnitSummary, "isOpen" | "status">> = {},
+) => ({ unitCode, title: "Fake unit", summary: "Zorp", isOpen, status, sessions });
 
 describe("nextSession", () => {
   it("suggests the open session, then the first new one, then nothing", () => {
@@ -26,13 +30,21 @@ describe("nextSession", () => {
 });
 
 describe("currentUnit", () => {
-  it("is the first open unit with work left", () => {
+  it("is the first open unit that is not completed", () => {
     const units = [
-      unit("P1-U001", [session(1, "completed")]),
+      unit("P1-U001", [session(1, "completed")], { status: "completed" }),
       unit("P1-U002", [session(1)]),
       unit("P1-U003", [session(1)]),
     ];
     expect(currentUnit(units)?.unitCode).toBe("P1-U002");
+  });
+
+  it("stays on a unit whose sessions are done until its test is sent", () => {
+    const units = [
+      unit("P1-U001", [session(1, "completed")], { status: "in_progress" }),
+      unit("P1-U002", [session(1)]),
+    ];
+    expect(currentUnit(units)?.unitCode).toBe("P1-U001");
   });
 
   it("prefers a unit where a session is still open", () => {
@@ -45,9 +57,9 @@ describe("currentUnit", () => {
 
   it("stays on the last open unit when everything open is done", () => {
     const units = [
-      unit("P1-U001", [session(1, "completed")]),
-      unit("P1-U002", [session(1, "completed")]),
-      unit("P1-U003", [session(1)], false),
+      unit("P1-U001", [session(1, "completed")], { status: "completed" }),
+      unit("P1-U002", [session(1, "completed")], { status: "completed" }),
+      unit("P1-U003", [session(1)], { isOpen: false }),
     ];
     expect(currentUnit(units)?.unitCode).toBe("P1-U002");
     expect(currentUnit([])).toBeUndefined();

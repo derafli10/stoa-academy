@@ -113,6 +113,20 @@ describe("get_dashboard", () => {
     expect((await dashboard()).units.map(({ isOpen }) => isOpen)).toEqual([true, true]);
   });
 
+  it("no longer lists a unit after its path is published without it", async () => {
+    await start();
+    await publish({
+      paths: [
+        { pathKey: "fake-academic", version: 2, route: "academic", title: "Fake path", units: [] },
+      ],
+    });
+    expect((await dashboard()).units).toEqual([]);
+    const [row] = await database
+      .query<{ kept: number }>("select count(*)::int as kept from public.user_session_progress")
+      .then(({ rows }) => rows);
+    expect(row?.kept).toBe(1);
+  });
+
   it("is empty before anything is published, not an error", async () => {
     await database.exec("alter table public.learning_paths disable trigger protect_content");
     await database.exec("update public.learning_paths set status = 'draft'");
