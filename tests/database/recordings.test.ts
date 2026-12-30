@@ -54,7 +54,7 @@ describe("recordings", () => {
     expect(await files()).toEqual([]);
   });
 
-  it("are readable for the started form only, also after submitting", async () => {
+  it("RLS-16: are readable for the started form only, also after submitting", async () => {
     const { attemptId } = await start();
     expect(await files()).toEqual([fileA]);
     await learner.submitAttempt(attemptId);
@@ -86,7 +86,7 @@ describe("recordings", () => {
     expect(await files()).toEqual([]);
   });
 
-  it("cannot be added, changed or deleted by learners", async () => {
+  it("RLS-17: cannot be added, changed or deleted by learners", async () => {
     await start();
     await expect(
       learner.read("insert into storage.objects (bucket_id, name) values ('listening', 'x.mp3')"),

@@ -238,7 +238,7 @@ Every learner function first locks the caller's profile row, so one learner's wr
 
 **Choosing a review item:** same error pattern, `review` kind and `published` status. Items already used for this mistake or open in another review are skipped. If none remain, the least recently seen item is used and marked as a repeat.
 
-**Unit Assessment pages:** the form shows one section per domain and text, has no time limit and saves every answer as it is given. Opening the page never starts an attempt. The result shows a score per domain; a domain without evidence is shown as not assessed, never as zero. Questions without a recording are not shown. The app refuses a form with a scorable recording until audio storage and playback are designed.
+**Unit Assessment pages:** the form shows one section per domain and text, has no time limit and saves every answer as it is given. Opening the page never starts an attempt. The result shows a score per domain; a domain without evidence is shown as not assessed, never as zero. Questions without a recording are not shown. A scored recording plays above its questions, as often as the learner wants, and its script appears only in the result (ADR-0010). The app refuses a scorable recording without a file path.
 
 **Review page:** the app reads the learner's open rows from `mistake_log` directly, because the access rules already limit them to the owner. It offers only due mistakes. `submit_review` decides again whether a review counts.
 
@@ -268,6 +268,13 @@ RLS is enabled on every table in both schemas. `anon` has no access to any table
 | `writing_submission_bodies` | Select | Own rows with `expires_at > now()` |
 
 Assessment and review questions cannot be read directly, because a learner could otherwise see Form B before taking it.
+
+### Recordings in Storage
+
+- The private bucket `listening` holds MP3 files of at most 1 MB at `{stimulus_key}/v{version}.mp3`, the same text as `stimulus_versions.asset_path`. A file is never replaced.
+- `authenticated` may select a file only when `private.can_hear(name)` is true: the learner has an open or completed attempt on a form that uses the recording. No one else has a policy, so learners cannot add, change or delete files.
+- The app creates a link that works for 3 hours with the learner's own login. Anyone who has the link can use it until then.
+- The owner uploads files in the dashboard before publishing the form. Database backups do not contain them.
 
 ### Policy patterns
 
@@ -352,6 +359,8 @@ Database tests run the real migrations in PGlite through Vitest, in transactions
 | RLS-13 | Editing `user_metadata` grants nothing |
 | RLS-14 | Every `security definer` function is in `private` and has a fixed `search_path` |
 | RLS-15 | Expired writing cannot be read before it is purged |
+| RLS-16 | A recording opens only for a learner with an open or completed attempt that uses it |
+| RLS-17 | Learners cannot add, change or delete recordings, and there is no public address |
 
 ### Content and keys
 
@@ -379,7 +388,7 @@ Database tests run the real migrations in PGlite through Vitest, in transactions
 | ASM-08 | An item outside the session, form or review is rejected |
 | ASM-09 | Accepted variants, letter case and spacing are scored as defined |
 | ASM-10 | Omitted, invalid and unscorable answers are counted separately; omitted items stay in the total, and an outcome with no answered item is `NR` |
-| ASM-11 | Listening without a fixed recording is `NR` and leaves the score |
+| ASM-11 | Listening without a fixed recording is `NR` and leaves the score; with one, it is scored like other domains |
 | ASM-12 | Outcomes not covered by P1-U001 are `NR` |
 | ASM-13 | No result contains a band or triggers a phase change |
 | ASM-14 | Form B cannot start until three days after Form A is completed |

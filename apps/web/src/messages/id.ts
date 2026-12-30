@@ -267,6 +267,18 @@ export const id = {
     nextHeading: "Langkah berikutnya",
     toReview: "Kesalahan grammar yang jelas polanya masuk ke jadwal ulang.",
   },
+  recording: {
+    label: "Rekaman",
+    play: "Putar rekaman",
+    pause: "Jeda",
+    restart: "Dari awal",
+    loading: "Memuat rekaman…",
+    time: (now: string, total: string) => `${now} dari ${total}`,
+    note: "Baca soalnya dulu, lalu putar rekaman. Kamu boleh memutarnya berkali-kali. Suaranya dibuat dengan komputer.",
+    failed: "Rekaman belum bisa dimuat. Cek koneksimu, lalu coba lagi.",
+    retry: "Coba lagi",
+    script: "Teks rekaman",
+  },
   review: {
     heading: "Ulangi kesalahan",
     ready: (n: number) => `${n} kesalahan siap diulang hari ini.`,

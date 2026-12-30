@@ -6,9 +6,10 @@ import type { AttemptResult } from "@/learning/assessment";
 import { id } from "@/messages/id";
 import { AnswerReview } from "./answer-review";
 import { Passage } from "./passage";
+import { Recording } from "./recording";
 import { ResultLayout } from "./result-layout";
 
-const { assessment: text, learn, player } = id;
+const { assessment: text, learn, player, recording: recordingText } = id;
 
 type Props = Readonly<{
   form: string;
@@ -91,13 +92,22 @@ export function AssessmentResult({ form, result, nextForm, unitHref, headingRef 
         <h2 id="explanations" className={sectionTitle}>
           {text.explanations}
         </h2>
-        {explained.map(({ domain, passages, questions }) => (
+        {explained.map(({ domain, passages, recordings, questions }) => (
           <section key={domain} aria-labelledby={`domain-${domain}`} className="mt-6">
             <h3 id={`domain-${domain}`} lang="en" className="text-lg font-bold text-brand">
               {text.domains[domain]}
             </h3>
             {passages.map((passage) => (
               <Passage key={passage} text={passage} className="mt-3" />
+            ))}
+            {recordings.map(({ assetPath, script }) => (
+              <div key={assetPath}>
+                <Recording assetPath={assetPath} />
+                <h4 className="mt-4 font-semibold">{recordingText.script}</h4>
+                <p lang="en" className="reading mt-1">
+                  {script}
+                </p>
+              </div>
             ))}
             <ul>
               {questions.map((question) => (
