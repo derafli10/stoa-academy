@@ -2,7 +2,7 @@
 
 - Status: Approved design. Migration steps 1 to 6 of section 14 are written and tested locally with PGlite, and so is the account deletion and clean-up part of step 7. They have not been applied to a Supabase project.
 - Date: 2026-12-26
-- Scope: MVP vertical slice P1-U001
+- Scope: MVP units P1-U001 and P1-U002
 - Based on: Technical PRD v1.0 and ADR-0002 to ADR-0007
 
 ## 1. Design rules

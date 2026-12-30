@@ -12,7 +12,7 @@ Working baseline for repository setup, not a replacement for approved PRDs. Tech
 
 Six domains: Listening, Reading, Writing, Speaking, Grammar, Vocabulary. Current curriculum baseline: 48 canonical learning outcomes.
 
-MVP scope: the P1-U001 vertical slice only.
+MVP scope: units P1-U001 and P1-U002 only (ADR-0012).
 
 Learner flow: Dashboard → Phase → Unit overview → Session Player → Session result → Unit Assessment → Result → Review queue.
 

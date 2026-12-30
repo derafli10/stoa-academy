@@ -12,7 +12,7 @@ Source repository for the Stoa Academy MVP. The project has an application scaff
 - IELTS Academic first; General Training is a separate future extension
 - Domains: Listening, Reading, Writing, Speaking, Grammar, Vocabulary
 - Phases: P1 Foundation A2–A2+; P2 Transition B1; P3 IELTS Core B2; P4 Advanced enrichment
-- MVP scope: the P1-U001 vertical slice only
+- MVP scope: units P1-U001 and P1-U002 only
 - Assessment: deterministic answer keys only for objective items; automated Writing/Speaking output is feedback only and does not set learning-outcome status
 - MIE: Grammar items only in the MVP, following Technical PRD v1.0 and ADR-0004
 - Learner writing is stored temporarily with consent; no learner audio is uploaded until the Speaking design is approved

@@ -17,7 +17,7 @@ ADR-0006 plans two hosted Supabase projects: one for development with invented d
 3. A new project is created if hosted development is needed. It never receives a copy of learner data.
 4. Schema changes reach the pilot database only as reviewed migrations that passed the automated tests.
 5. The project owner approves every content publication. Published versions are not edited.
-6. The invented sample unit (`P1-U099`) that is already published stays until the owner decides to retire it.
+6. The invented sample unit (`P1-U099`) that is already published stays until the owner decides to retire it. (Settled in ADR-0012.)
 
 This replaces the separation of the development and pilot projects in ADR-0006. Its other rules stay in force.
 
