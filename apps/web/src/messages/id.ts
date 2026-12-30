@@ -270,6 +270,7 @@ export const id = {
     form: (letter: string) => `Tes ${letter}`,
     locked: (before: string) => `Terbuka setelah Tes ${before} dikirim.`,
     opensOn: (date: string) => `Terbuka ${date}.`,
+    earlier: (letter: string) => `Tes ${letter} dari unit sebelumnya sudah bisa dikerjakan:`,
     status: { not_started: "Belum dimulai", in_progress: "Sedang dikerjakan", completed: "Selesai" },
     domains: { LIS: "Listening", REA: "Reading", GRA: "Grammar", VOC: "Vocabulary" },
     intro: (n: number) => `Ada ${n} soal untuk melihat apa yang sudah kamu pahami dari unit ini.`,
