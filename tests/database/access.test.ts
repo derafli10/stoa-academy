@@ -17,6 +17,7 @@ const callable = {
   anon: [] as string[],
   authenticated: [
     // Only returns answers from the caller's own run.
+    "private.can_hear",
     "private.run_answers",
     "public.get_dashboard",
     "public.get_session",
