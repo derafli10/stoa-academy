@@ -35,6 +35,9 @@ function client(headers: Record<string, string>) {
     get: (path: string, extra: Record<string, string> = {}) =>
       request(`/rest/v1/${path}`, { ...headers, ...extra }),
     rpc: (name: string, body: object) => request(`/rest/v1/rpc/${name}`, headers, body),
+    /** Asks for a temporary link to a recording. */
+    sign: (path: string) =>
+      request(`/storage/v1/object/sign/listening/${path}`, headers, { expiresIn: 60 }),
     /** Calls a function that must succeed and returns its result. */
     async call<Result = Record<string, unknown>>(name: string, body: object): Promise<Result> {
       const response = await this.rpc(name, body);
@@ -49,6 +52,16 @@ export type Client = ReturnType<typeof client>;
 
 export const anonymous = client({ apikey: publishableKey });
 export const server = client({ apikey: secretKey });
+
+/** Uploads a file the way the owner does in the dashboard. Returns the HTTP status. */
+export async function uploadRecording(path: string, bytes: Uint8Array<ArrayBuffer>) {
+  const { status } = await fetch(`${apiUrl}/storage/v1/object/listening/${path}`, {
+    method: "POST",
+    headers: { apikey: secretKey, "content-type": "audio/mpeg" },
+    body: bytes,
+  });
+  return status;
+}
 
 /** Creates a throwaway account that has not finished onboarding. */
 export async function createAccount() {

@@ -3,7 +3,8 @@ import { firstOpenSection, readAssessments, readAttempt, readAttemptResult } fro
 
 const attemptId = "00000000-0000-4000-8000-000000000001";
 const text = { kind: "text", body: { text: "Zorps." }, isScorable: true };
-const silent = { kind: "audio", body: {}, isScorable: false };
+const silent = { kind: "audio", body: {}, isScorable: false, assetPath: null };
+const recorded = { kind: "audio", body: {}, isScorable: true, assetPath: "FAKE/v1.mp3" };
 const item = (itemVersionId: number, domain: string, more: object = {}) => ({
   itemVersionId,
   position: itemVersionId,
@@ -57,6 +58,25 @@ describe("readAttempt", () => {
       ["REA", "Zorps.", true, [[2, ""], [3, "b"]]],
       ["REA", "Blips.", true, [[4, ""]]],
       ["GRA", undefined, true, [[5, ""]]],
+    ]);
+  });
+
+  it("gives each recording its own section with questions", () => {
+    const { sections } = readAttempt({
+      attemptId,
+      items: [
+        item(1, "LIS", { stimulus: recorded }),
+        item(2, "LIS", { stimulus: recorded }),
+        item(3, "LIS", { stimulus: { ...recorded, assetPath: "FAKE/v2.mp3" } }),
+        item(4, "LIS", { stimulus: silent }),
+      ],
+    });
+    expect(
+      sections.map(({ recording, isScorable, questions }) => [recording, isScorable, questions.length]),
+    ).toEqual([
+      ["FAKE/v1.mp3", true, 2],
+      ["FAKE/v2.mp3", true, 1],
+      [undefined, false, 1],
     ]);
   });
 
@@ -136,5 +156,37 @@ describe("readAttemptResult", () => {
       { response: "flim", correctAnswers: ["flims"], isCorrect: false, rationale: "Because." },
       { response: null },
     ]);
+  });
+
+  it("shows the recording and its script when Listening is scored", () => {
+    const heard = { stimulus: recorded, transcript: "Zorp blip." };
+    const read = (more: object = {}) =>
+      readAttemptResult({
+        attemptId,
+        rawScore: 0,
+        maxScore: 2,
+        items: [scored(1, "LIS", { ...heard, ...more }), scored(2, "LIS", { ...heard, ...more })],
+      }).domains;
+    expect(read()).toMatchObject([
+      {
+        score: { correct: 0, total: 2 },
+        reason: null,
+        recordings: [{ assetPath: "FAKE/v1.mp3", script: "Zorp blip." }],
+      },
+    ]);
+    expect(read(omitted)).toMatchObject([{ score: null, reason: "noAnswer" }]);
+  });
+
+  it("does not pass on the script of a recording that was not scored", () => {
+    const { domains } = readAttemptResult({
+      attemptId,
+      rawScore: 0,
+      maxScore: 0,
+      items: [
+        scored(1, "LIS", { stimulus: silent, transcript: "Zorp blip.", status: "not_scorable" }),
+      ],
+    });
+    expect(domains).toMatchObject([{ recordings: [] }]);
+    expect(JSON.stringify(domains)).not.toContain("Zorp blip.");
   });
 });

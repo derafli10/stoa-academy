@@ -78,3 +78,18 @@ export async function getLesson(unitCode: string, number: number): Promise<Lesso
   });
   return stored === null ? null : readLesson(stored, number);
 }
+
+const recordingLinkSeconds = 3 * 60 * 60;
+
+/** A temporary link. The access rules only allow recordings of the learner's own attempts. */
+export async function getRecordingLink(path: string): Promise<string | null> {
+  const supabase = await learnerClient();
+  const { data, error } = await supabase.storage
+    .from("listening")
+    .createSignedUrl(path, recordingLinkSeconds);
+  if (error) {
+    console.error("Recording link failed", { status: error.status });
+    return null;
+  }
+  return data.signedUrl;
+}

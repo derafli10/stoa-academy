@@ -28,11 +28,12 @@ import { AnswerField } from "./answer-field";
 import { AssessmentResult } from "./assessment-result";
 import { ReadAndAnswer } from "./passage";
 import { PlayerFrame } from "./player-frame";
+import { Recording } from "./recording";
 import { useHeadingFocus } from "./use-heading-focus";
 import { useRequestId } from "./use-request-id";
 import { useSavedAnswers } from "./use-saved-answers";
 
-const { assessment: text, player } = id;
+const { assessment: text, player, recording } = id;
 
 type Props = Readonly<{
   assessment: Assessment;
@@ -218,6 +219,12 @@ function Sections({
           </h1>
           {section.isScorable ? (
             <ReadAndAnswer passage={section.passage}>
+              {section.recording ? (
+                <>
+                  <p className="mt-4 max-w-prose text-lg leading-relaxed">{recording.note}</p>
+                  <Recording key={section.recording} assetPath={section.recording} />
+                </>
+              ) : null}
               {section.questions.map(({ itemVersionId, question }, index) => (
                 <fieldset
                   key={itemVersionId}

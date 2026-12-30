@@ -28,7 +28,6 @@ const itemSchema = z.object({
   domain: domainSchema,
   responseType: z.enum(["choice", "text"]),
   prompt: promptSchema,
-  // Recordings have no storage yet, so a scorable recording must fail here and not be hidden.
   stimulus: z
     .discriminatedUnion("kind", [
       z.object({
@@ -36,8 +35,14 @@ const itemSchema = z.object({
         isScorable: z.boolean(),
         body: z.object({ text: z.string() }),
       }),
-      z.object({ kind: z.literal("audio"), isScorable: z.literal(false) }),
+      z.object({
+        kind: z.literal("audio"),
+        isScorable: z.boolean(),
+        assetPath: z.string().nullable(),
+      }),
     ])
+    // Questions about a recording that cannot be played must fail here and not be shown.
+    .refine((stimulus) => stimulus.kind === "text" || !stimulus.isScorable || stimulus.assetPath)
     .nullable(),
   response: z.string().nullable(),
 });
@@ -54,6 +59,8 @@ export type AttemptQuestion = Readonly<{
 export type Section = Readonly<{
   domain: AssessmentDomain;
   passage?: string;
+  /** Where the recording is stored. Only set when the recording is scored. */
+  recording?: string;
   isScorable: boolean;
   questions: readonly AttemptQuestion[];
 }>;
@@ -61,6 +68,10 @@ export type Attempt = Readonly<{ attemptId: string; sections: readonly Section[]
 
 const passageOf = ({ stimulus }: Item) =>
   stimulus?.kind === "text" ? stimulus.body.text : undefined;
+const recordingOf = ({ stimulus }: Item) =>
+  stimulus?.kind === "audio" && stimulus.isScorable
+    ? (stimulus.assetPath ?? undefined)
+    : undefined;
 const isScorable = ({ stimulus }: Item) => stimulus?.isScorable ?? true;
 const questionOf = ({ itemVersionId, prompt }: Item) => toQuestion(String(itemVersionId), prompt);
 
@@ -70,11 +81,13 @@ export function readAttempt(stored: unknown): Attempt {
   const sections: (Omit<Section, "questions"> & { questions: AttemptQuestion[] })[] = [];
   for (const item of items) {
     const passage = passageOf(item);
+    const recording = recordingOf(item);
     let section = sections.at(-1);
     if (
       !section ||
       section.domain !== item.domain ||
       section.passage !== passage ||
+      section.recording !== recording ||
       section.isScorable !== isScorable(item)
     ) {
       section = {
@@ -82,6 +95,7 @@ export function readAttempt(stored: unknown): Attempt {
         isScorable: isScorable(item),
         questions: [],
         ...(passage !== undefined && { passage }),
+        ...(recording !== undefined && { recording }),
       };
       sections.push(section);
     }
@@ -116,6 +130,7 @@ const resultSchema = z.object({
       maxPoints: z.number().int(),
       correctAnswers: z.array(z.string()),
       rationale: z.string(),
+      transcript: z.string().nullish(),
     }),
   ),
 });
@@ -135,6 +150,7 @@ export type DomainResult = Readonly<{
   score: Readonly<{ correct: number; total: number }> | null;
   reason: "noRecording" | "noAnswer" | null;
   passages: readonly string[];
+  recordings: readonly Readonly<{ assetPath: string; script: string }>[];
   questions: readonly ResultQuestion[];
 }>;
 export type AttemptResult = Readonly<{
@@ -162,6 +178,16 @@ export function readAttemptResult(stored: unknown): AttemptResult {
         : null,
       reason: hasEvidence ? null : scored.length === 0 ? "noRecording" : "noAnswer",
       passages: [...new Set(scored.flatMap((item) => passageOf(item) ?? []))],
+      recordings: [
+        ...new Map(
+          scored.flatMap((item) => {
+            const assetPath = recordingOf(item);
+            return assetPath === undefined
+              ? []
+              : [[assetPath, { assetPath, script: item.transcript ?? "" }] as const];
+          }),
+        ).values(),
+      ],
       questions: scored.map((item) => {
         const question = questionOf(item);
         return {

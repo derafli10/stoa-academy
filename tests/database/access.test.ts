@@ -16,6 +16,8 @@ const names = async (sql: string) =>
 const callable = {
   anon: [] as string[],
   authenticated: [
+    // Only says whether the caller's own attempts use a recording.
+    "private.can_hear",
     // Only returns answers from the caller's own run.
     "private.run_answers",
     "public.get_dashboard",

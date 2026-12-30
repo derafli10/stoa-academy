@@ -184,3 +184,13 @@ export function fakeUnit(): FakeBundle {
     forms: ["A", "B"].flatMap((letter) => rename(base.forms, letter)),
   };
 }
+
+/** The same content after its audio was recorded, so Listening is scored. */
+export const withRecordings = (bundle: FakeBundle): FakeBundle => ({
+  ...bundle,
+  stimuli: bundle.stimuli.map((stimulus) =>
+    stimulus.kind === "audio"
+      ? { ...stimulus, isScorable: true, assetPath: `${stimulus.stimulusKey}/v1.mp3` }
+      : stimulus,
+  ),
+});
