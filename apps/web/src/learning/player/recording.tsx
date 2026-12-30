@@ -115,6 +115,8 @@ export function Recording({ assetPath }: Readonly<{ assetPath: string }>) {
           className={textButton}
           onClick={() => {
             if (audio.current) audio.current.currentTime = 0;
+            // Also when a new link has not loaded yet, or it would continue at the old second.
+            setPosition(0);
           }}
         >
           {text.restart}

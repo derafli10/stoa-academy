@@ -271,7 +271,7 @@ Each step needs the owner's go-ahead.
 - [ ] **Step 1:** Open the PR. All jobs must pass, including the Storage tests that cannot run locally.
 - [ ] **Step 2:** Apply the migration to `stoa-dev`. Then check, read-only, that the bucket is private and that `storage.objects` has exactly one policy.
 - [ ] **Step 3:** Merge to `main`, which releases the app. The live forms look the same as before.
-- [ ] **Step 4:** The owner uploads the two files in the dashboard, each in its own folder, and runs `terbit.sql`.
+- [ ] **Step 4:** The owner drags the two folders, each with its `v1.mp3`, into the bucket in the dashboard. Avoid "Create folder": it may upload an empty file that this bucket refuses. Check the two paths, read-only, before the owner runs `terbit.sql`.
 - [ ] **Step 5:** Check, read-only: both forms are at version 2 with 20 questions, version 1 is retired, and learner progress is unchanged. The owner plays a recording on a real phone, with iPhone as the priority. This needs an account that has started Form A.
 
 ## Accepted limits
