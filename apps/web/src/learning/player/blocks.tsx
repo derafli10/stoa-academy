@@ -89,6 +89,8 @@ export function BlockContent({ block, controls }: Props) {
           block={block}
           text={controls.draft(block.key)}
           onChange={(text) => controls.saveDraft(block.key, text)}
+          savedFeedback={controls.savedFeedback(block.key)}
+          feedback={controls.feedback(block.key)}
         />
       );
     case "quiz":

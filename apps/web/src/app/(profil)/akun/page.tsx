@@ -3,14 +3,18 @@ import Link from "next/link";
 import { requireAccount } from "@/auth/server";
 import { LegalLinks } from "@/components/legal-links";
 import { SignOutButton } from "@/components/sign-out-button";
-import { column, pageTitle, textButton } from "@/components/styles";
+import { SubmitButton } from "@/components/submit-button";
+import { column, pageTitle, secondaryButton, sectionTitle, textButton } from "@/components/styles";
+import { withdrawFeedbackConsent } from "@/feedback/actions";
+import { getFeedbackOffer } from "@/feedback/server";
 import { id } from "@/messages/id";
 
-const { account: text, meta } = id;
+const { account: text, feedback, meta } = id;
 export const metadata: Metadata = { title: `${text.heading} | ${meta.title}` };
 
 export default async function AccountPage() {
   const { displayName, timezone } = await requireAccount("ready");
+  const offer = await getFeedbackOffer();
   const details = [
     { label: text.name, value: displayName || text.noName },
     { label: text.timezone, value: timezone },
@@ -30,6 +34,15 @@ export default async function AccountPage() {
           </div>
         ))}
       </dl>
+      {offer?.consented ? (
+        <form action={withdrawFeedbackConsent} className="mt-8">
+          <h2 className={sectionTitle}>{feedback.account.heading}</h2>
+          <p className="mt-1 text-muted">{feedback.account.agreed}</p>
+          <SubmitButton pendingText={feedback.account.withdrawing} className={`${secondaryButton} mt-3`}>
+            {feedback.account.withdraw}
+          </SubmitButton>
+        </form>
+      ) : null}
       <SignOutButton />
       <Link href="/akun/hapus" className={`${textButton} mt-2`}>
         {id.deletion.heading}

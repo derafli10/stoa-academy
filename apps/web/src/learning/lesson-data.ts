@@ -90,6 +90,8 @@ export type Lesson = Readonly<{
   session: Session;
   hasNext: boolean;
   itemVersions: Readonly<Record<string, number>>;
+  /** The version of each writing task, by block key. */
+  writingVersions: Readonly<Record<string, number>>;
   run: Readonly<{ id: string; saved: SavedSession }> | null;
 }>;
 
@@ -150,6 +152,11 @@ export function readLesson(stored: unknown, number: number): Lesson {
       blocks,
     },
     itemVersions: Object.fromEntries(items.map((item) => [item.itemKey, item.itemVersionId])),
+    writingVersions: Object.fromEntries(
+      payload.blocks.flatMap((block) =>
+        block.type === "writing" ? [[block.key, find(block.itemKey).itemVersionId]] : [],
+      ),
+    ),
     run: run && {
       id: run.id,
       saved: {

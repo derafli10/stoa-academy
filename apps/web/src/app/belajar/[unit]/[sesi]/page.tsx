@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireAccount } from "@/auth/server";
+import { getFeedbackOffer } from "@/feedback/server";
 import { AccountPlayer } from "@/learning/player/account-player";
 import { getLesson } from "@/learning/server";
 import { id } from "@/messages/id";
@@ -18,7 +19,14 @@ export default async function SessionPage({ params }: Props) {
   if (!/^[1-9]\d?$/.test(sesi)) notFound();
   const lesson = await getLesson(unit, Number(sesi));
   if (!lesson) notFound();
+  const hasWriting = Object.keys(lesson.writingVersions).length > 0;
   return (
-    <AccountPlayer key={lesson.sessionId} lesson={lesson} unitCode={unit} learnerId={userId} />
+    <AccountPlayer
+      key={lesson.sessionId}
+      lesson={lesson}
+      unitCode={unit}
+      learnerId={userId}
+      offer={hasWriting ? await getFeedbackOffer() : null}
+    />
   );
 }

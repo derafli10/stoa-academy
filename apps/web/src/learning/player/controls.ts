@@ -1,5 +1,18 @@
+import type { FeedbackReply } from "@/feedback/give-feedback";
+import type { SavedFeedback } from "@/feedback/saved-feedback";
 import type { Question } from "@/learning/lesson";
 import type { SavedSession } from "@/learning/progress";
+
+/** Automatic feedback on one text. */
+export type FeedbackControls = Readonly<{
+  isSample: boolean;
+  consented: boolean;
+  /** Null in the sample, which has no count. */
+  remaining: number | null;
+  agree: () => Promise<void>;
+  /** Saves the feedback next to the text. */
+  request: (text: string) => Promise<FeedbackReply>;
+}>;
 
 /** What the player needs. The sample saves in the browser; signed-in learners use the database. */
 export type PlayerControls = Readonly<{
@@ -16,4 +29,7 @@ export type PlayerControls = Readonly<{
   finish: (reflection: string) => Promise<void>;
   draft: (blockKey: string) => string;
   saveDraft: (blockKey: string, text: string) => void;
+  savedFeedback: (blockKey: string) => SavedFeedback | null;
+  /** Null where automatic feedback is not available. */
+  feedback: (blockKey: string) => FeedbackControls | null;
 }>;

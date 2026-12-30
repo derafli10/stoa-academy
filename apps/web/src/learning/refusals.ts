@@ -13,6 +13,11 @@ const refusals: Readonly<Record<string, Refusal>> = {
   "review is not open": "reviewed",
   "mistake is already cleared": "reviewed",
   "no review item is available": "noReviewItem",
+  "feedback is off": "feedbackOff",
+  "consent is required": "feedbackConsent",
+  "feedback is already running": "feedbackRunning",
+  "daily feedback limit is reached": "feedbackLimit",
+  "feedback is busy today": "feedbackBusy",
 };
 
 const raisedByFunction = "P0001";

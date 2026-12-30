@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { requestSampleFeedback } from "@/feedback/actions";
+import { readSavedFeedback, withDraft, withFeedback } from "@/feedback/saved-feedback";
 import { submitSampleAnswer } from "@/learning/actions";
 import { questionKeys, type Session } from "@/learning/lesson";
 import { useProgress } from "@/learning/local-store";
@@ -8,17 +11,17 @@ import {
   completeSession,
   goToStep,
   openSession,
-  saveDraft,
 } from "@/learning/progress";
 import { id } from "@/messages/id";
 import type { PlayerControls } from "./controls";
 import { SessionPlayer } from "./session-player";
 
-type Props = Readonly<{ session: Session; hasNext: boolean; unitHref: string }>;
+type Props = Readonly<{ session: Session; hasNext: boolean; unitHref: string; hasFeedback: boolean }>;
 
 /** Plays a sample session. Progress stays in this browser. */
-export function SamplePlayer({ session, hasNext, unitHref }: Props) {
+export function SamplePlayer({ session, hasNext, unitHref, hasFeedback }: Props) {
   const [progress, update] = useProgress();
+  const [consented, setConsented] = useState(false);
   if (!progress) return <p className="min-h-96 text-muted">{id.learn.loading}</p>;
 
   const { sessionKey } = session;
@@ -48,8 +51,31 @@ export function SamplePlayer({ session, hasNext, unitHref }: Props) {
     saveDraft: (blockKey, text) =>
       update((current) => ({
         ...current,
-        drafts: saveDraft(current.drafts, draftKey(blockKey), text),
+        drafts: withDraft(current.drafts, draftKey(blockKey), text),
       })),
+    savedFeedback: (blockKey) => readSavedFeedback(progress.drafts, draftKey(blockKey)),
+    feedback: (blockKey) =>
+      hasFeedback
+        ? {
+            isSample: true,
+            consented,
+            remaining: null,
+            agree: () => {
+              setConsented(true);
+              return Promise.resolve();
+            },
+            async request(text) {
+              const reply = await requestSampleFeedback({ sessionKey, blockKey, text });
+              if (reply.ok) {
+                update((current) => ({
+                  ...current,
+                  drafts: withFeedback(current.drafts, draftKey(blockKey), text, reply.feedback),
+                }));
+              }
+              return reply;
+            },
+          }
+        : null,
   };
   return <SessionPlayer session={session} hasNext={hasNext} controls={controls} />;
 }
